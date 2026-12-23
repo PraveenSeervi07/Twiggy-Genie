@@ -9,11 +9,11 @@ Requirements for the India AI Open competition release. Mapped 1:1 to roadmap ph
 
 ### Foundation & Authentication (`AUTH`)
 
-- [ ] **AUTH-01**: User can register a local account with email and passphrase (hashed via Argon2id or scrypt fallback if native binary unavailable on Node 26)
-- [ ] **AUTH-02**: User can sign in and maintain an authenticated `HttpOnly`, `SameSite=Lax`, `Secure` (in production) session across browser refreshes
-- [ ] **AUTH-03**: User can sign out from any page, revoking the server-side session record
+- [x] **AUTH-01**: User can register a local account with email and passphrase (hashed via Argon2id or scrypt fallback if native binary unavailable on Node 26)
+- [x] **AUTH-02**: User can sign in and maintain an authenticated `HttpOnly`, `SameSite=Lax`, `Secure` (in production) session across browser refreshes
+- [x] **AUTH-03**: User can sign out from any page, revoking the server-side session record
 - [ ] **AUTH-04**: User can create, view (prefix only), and revoke personal Bearer tokens for authenticated remote MCP clients; tokens are stored strictly as cryptographic hashes (SHA-256)
-- [ ] **AUTH-05**: Every user-scoped resource (preferences, carts, confirmations, orders, chat threads, MCP tokens) enforces server-side owner verification in database queries
+- [x] **AUTH-05**: Every user-scoped resource (preferences, carts, confirmations, orders, chat threads, MCP tokens) enforces server-side owner verification in database queries
 
 ### Discovery & Multi-City Catalog (`DISC`)
 
@@ -100,10 +100,10 @@ Deferred beyond the India AI Open v1 competition scope.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
-| AUTH-03 | Phase 1 | Pending |
-| AUTH-05 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
+| AUTH-02 | Phase 1 | Complete |
+| AUTH-03 | Phase 1 | Complete |
+| AUTH-05 | Phase 1 | Complete |
 | DISC-01 | Phase 2 | Pending |
 | DISC-02 | Phase 2 | Pending |
 | DISC-03 | Phase 2 | Pending |

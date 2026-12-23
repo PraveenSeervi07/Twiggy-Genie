@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { LogoutButton } from "@/components/auth/logout-button";
+import { getCurrentUser } from "@/server/auth/session";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -31,11 +33,15 @@ export const metadata: Metadata = {
     "An independent, safety-first AI food ordering concierge for Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune — built for the India AI Open.",
 };
 
-export default function RootLayout({
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getCurrentUser();
+
   return (
     <html
       lang="en"
@@ -48,7 +54,18 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <SiteHeader user={null} />
+        <SiteHeader
+          user={
+            user
+              ? {
+                  name: user.name,
+                  email: user.email,
+                  isDemoUser: user.isDemoUser,
+                }
+              : null
+          }
+          signOutSlot={user ? <LogoutButton /> : null}
+        />
         <main id="main-content" className="flex-1">
           {children}
         </main>
