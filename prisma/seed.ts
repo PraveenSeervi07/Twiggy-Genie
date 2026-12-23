@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { hashPassword, validatePassphrase } from "../src/server/auth/password";
+import { seedCatalog } from "./seed-catalog";
 
 const DEFAULT_DEMO_USER_NAME = "Twiggy Genie Demo Diner";
 
@@ -84,6 +85,10 @@ async function main(): Promise<void> {
   const prisma = new PrismaClient({ log: ["error"] });
   try {
     await seedDemoUser(prisma, process.env);
+    const catalogSummary = await seedCatalog(prisma);
+    console.log(
+      `[seed] Catalog ensured (${catalogSummary.restaurants} restaurants, ${catalogSummary.dishes} dishes, ${catalogSummary.allergens} allergen tags).`,
+    );
   } finally {
     await prisma.$disconnect();
   }
