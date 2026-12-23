@@ -1,0 +1,6 @@
+.agents/mcp_config.json
+.agents/settings.json
+.agents/.gsd-profile
+.env
+.env.*
+!.env.example
