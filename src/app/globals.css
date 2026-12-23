@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Surfaces */
+  --color-surface-canvas: #FAF7F2;
+  --color-surface-card: #FFFFFF;
+  --color-surface-subtle: #F2ECE2;
+
+  /* Ink */
+  --color-ink-primary: #1C1917;
+  --color-ink-secondary: #57534E;
+
+  /* Accents */
+  --color-accent-primary: #1B4332;
+  --color-accent-warm: #B45309;
+
+  /* Dietary */
+  --color-diet-veg: #15803D;
+  --color-diet-jain: #0F766E;
+  --color-diet-egg: #A16207;
+  --color-diet-nonveg: #B91C1C;
+
+  /* Safety */
+  --color-safety-warn: #92400E;
+  --color-safety-warn-bg: #FEF3C7;
+  --color-safety-block: #991B1B;
+  --color-safety-block-bg: #FEE2E2;
+
+  /* Hairlines & dividers */
+  --color-border-hairline: #E5DDD0;
+
+  /* Typography */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--color-surface-canvas);
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid #1B4332;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
