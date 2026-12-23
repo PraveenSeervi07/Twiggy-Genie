@@ -29,13 +29,13 @@ Requirements for the India AI Open competition release. Mapped 1:1 to roadmap ph
 - [x] **SAFE-02**: Every dish stores structured allergen tags and an `allergenConfidence` status (`verified`, `declared`, `unknown`); `unknown` items are flagged and never silently guaranteed allergen-free
 - [x] **SAFE-03**: User can save default dietary profile and allergen exclusions, persisted in SQLite and applied automatically across discovery, AI recommendations, and cart checks
 - [x] **SAFE-04**: Server-side deterministic policy engine blocks or warns on cart additions and order previews that violate the user's saved/explicit dietary profile or allergen exclusions (regardless of LLM output)
-- [ ] **SAFE-05**: All user prompts, dish descriptions, and restaurant notes are treated as untrusted data with prompt-injection defenses (delimiter isolation, strict Zod tool input schemas, tool allowlisting, no secret leakage, no bypassed confirmation rules)
+- [x] **SAFE-05**: All user prompts, dish descriptions, and restaurant notes are treated as untrusted data with prompt-injection defenses (delimiter isolation, strict Zod tool input schemas, tool allowlisting, no secret leakage, no bypassed confirmation rules)
 
 ### Intelligence & Differentiation (`INTL`)
 
-- [ ] **INTL-01**: System generates intelligent, explainable dish recommendations (P0: Explainable Recommendations + Smart Meal Match scoring) citing concrete reasons (dietary match, allergen safety, budget fit, rating/prep time)
-- [ ] **INTL-02**: User can run the conversational AI concierge from a dedicated `/concierge` page and quick drawer to discover restaurants, get recommendations, compare dishes, and edit carts using server-side tool execution
-- [ ] **INTL-03**: AI concierge supports Gemini API (`@google/genai`) when `GEMINI_API_KEY` is configured and transparently falls back to a deterministic local orchestrator when no key is available
+- [x] **INTL-01**: System generates intelligent, explainable dish recommendations (P0: Explainable Recommendations + Smart Meal Match scoring) citing concrete reasons (dietary match, allergen safety, budget fit, rating/prep time)
+- [x] **INTL-02**: User can run the conversational AI concierge from a dedicated `/concierge` page and quick drawer to discover restaurants, get recommendations, compare dishes, and edit carts using server-side tool execution
+- [x] **INTL-03**: AI concierge supports Gemini API (`@google/genai`) when `GEMINI_API_KEY` is configured and transparently falls back to a deterministic local orchestrator when no key is available
 - [ ] **INTL-04**: User can inspect Ingredient Intelligence notes (key ingredients, Jain-compliance flags, allergen source explanation) on dish detail views (P1)
 - [ ] **INTL-05**: User can compare 2–3 dishes side-by-side on price, dietary/allergen fit, prep time, and match score (P1)
 - [ ] **INTL-06**: User can run a Budget Optimizer query to assemble a complete meal (e.g., main + side/drink) within a target INR budget and dietary constraints (P1)
@@ -120,10 +120,10 @@ Deferred beyond the India AI Open v1 competition scope.
 | ORDR-05 | Phase 3 | Complete |
 | ORDR-06 | Phase 3 | Complete |
 | ORDR-07 | Phase 3 | Complete |
-| INTL-01 | Phase 4 | Pending |
-| INTL-02 | Phase 4 | Pending |
-| INTL-03 | Phase 4 | Pending |
-| SAFE-05 | Phase 4 | Pending |
+| INTL-01 | Phase 4 | Complete |
+| INTL-02 | Phase 4 | Complete |
+| INTL-03 | Phase 4 | Complete |
+| SAFE-05 | Phase 4 | Complete |
 | INTL-04 | Phase 5 | Pending |
 | INTL-05 | Phase 5 | Pending |
 | INTL-06 | Phase 5 | Pending |

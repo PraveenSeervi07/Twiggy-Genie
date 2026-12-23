@@ -1,0 +1,514 @@
+"use client";
+
+import * as React from "react";
+import {
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  MessageSquarePlus,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import type { AiMode } from "@/server/env";
+import type { ConciergeCard, ConciergeSseEvent, ToolTraceEntry } from "@/server/ai/orchestrator";
+import type {
+  ConciergeMessageDto,
+  ConversationSummaryDto,
+} from "@/server/services/conversation-service";
+import { ConciergeCardView } from "./concierge-cards";
+
+const QUICK_PROMPTS = [
+  "Find me a Jain dinner under ₹450 in Bengaluru without peanuts",
+  "Recommend quick vegetarian dishes under ₹300 in Mumbai",
+  "Show open restaurants in Hyderabad",
+  "What is currently in my cart?",
+  "Preview my order",
+] as const;
+
+interface UiMessage {
+  id: string;
+  role: "user" | "assistant" | "system_notice";
+  content: string;
+  mode: string | null;
+  toolTrace: ToolTraceEntry[];
+  cards: ConciergeCard[];
+}
+
+export interface ConciergeWorkspaceProps {
+  configuredMode: AiMode;
+  dietaryLabel: string;
+  excludedAllergens: string[];
+  initialConversations: ConversationSummaryDto[];
+  initialConversationId: string | null;
+  initialMessages: ConciergeMessageDto[];
+}
+
+function ToolTraceAccordion({ trace }: { trace: ToolTraceEntry[] }) {
+  const [open, setOpen] = React.useState(false);
+  if (trace.length === 0) return null;
+
+  return (
+    <div className="mt-2.5 border-t border-border-hairline pt-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-ink-secondary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+      >
+        <Wrench className="h-3 w-3" aria-hidden="true" />
+        <span>
+          {trace.length} tool call{trace.length === 1 ? "" : "s"} executed
+        </span>
+        {open ? (
+          <ChevronUp className="h-3 w-3" aria-hidden="true" />
+        ) : (
+          <ChevronDown className="h-3 w-3" aria-hidden="true" />
+        )}
+      </button>
+
+      {open ? (
+        <ul className="mt-2 space-y-1.5 rounded-lg border border-border-hairline bg-surface-subtle/60 p-2.5 font-mono text-[11px] text-ink-secondary">
+          {trace.map((entry, idx) => (
+            <li key={`${entry.toolName}-${idx}`} className="flex flex-wrap gap-x-2 gap-y-0.5">
+              <span
+                className={
+                  entry.ok ? "font-semibold text-accent-primary" : "font-semibold text-safety-block"
+                }
+              >
+                {entry.ok ? "✓" : "✕"} {entry.toolName}
+              </span>
+              <span>({entry.latencyMs}ms)</span>
+              {entry.replayed ? <span className="text-accent-warm">[replayed]</span> : null}
+              <span className="text-ink-secondary">{entry.summary}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+export function ConciergeWorkspace({
+  configuredMode,
+  dietaryLabel,
+  excludedAllergens,
+  initialConversations,
+  initialConversationId,
+  initialMessages,
+}: ConciergeWorkspaceProps) {
+  const [conversations, setConversations] =
+    React.useState<ConversationSummaryDto[]>(initialConversations);
+  const [conversationId, setConversationId] = React.useState<string | null>(
+    initialConversationId,
+  );
+  const [messages, setMessages] = React.useState<UiMessage[]>(
+    initialMessages.map((m) => ({
+      id: m.id,
+      role: m.role,
+      content: m.content,
+      mode: m.mode,
+      toolTrace: (m.toolTrace as ToolTraceEntry[]) ?? [],
+      cards: (m.cards as ConciergeCard[]) ?? [],
+    })),
+  );
+  const [input, setInput] = React.useState("");
+  const [activeMode, setActiveMode] = React.useState<AiMode>(configuredMode);
+  const [streaming, setStreaming] = React.useState(false);
+  const [statusText, setStatusText] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const endRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, statusText]);
+
+  async function refreshConversations() {
+    const res = await fetch("/api/v1/concierge/conversations");
+    if (!res.ok) return;
+    const json = (await res.json()) as {
+      data?: { conversations?: ConversationSummaryDto[] };
+    };
+    if (json.data?.conversations) {
+      setConversations(json.data.conversations);
+    }
+  }
+
+  async function loadConversation(id: string) {
+    setError(null);
+    const res = await fetch(`/api/v1/concierge/conversations/${id}`);
+    if (!res.ok) {
+      setError("Unable to load conversation.");
+      return;
+    }
+    const json = (await res.json()) as {
+      data?: {
+        conversation?: { id: string; messages: ConciergeMessageDto[] };
+      };
+    };
+    if (json.data?.conversation) {
+      setConversationId(json.data.conversation.id);
+      setMessages(
+        json.data.conversation.messages.map((m) => ({
+          id: m.id,
+          role: m.role,
+          content: m.content,
+          mode: m.mode,
+          toolTrace: (m.toolTrace as ToolTraceEntry[]) ?? [],
+          cards: (m.cards as ConciergeCard[]) ?? [],
+        })),
+      );
+    }
+  }
+
+  function startNewChat() {
+    setConversationId(null);
+    setMessages([]);
+    setError(null);
+    setStatusText(null);
+  }
+
+  async function sendMessage(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || streaming) return;
+
+    setStreaming(true);
+    setError(null);
+    setStatusText("Connecting to concierge…");
+    setInput("");
+
+    const userMsgId = `local-user-${Date.now()}`;
+    const assistantMsgId = `local-assistant-${Date.now()}`;
+    const idempotencyKey =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `turn-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: userMsgId,
+        role: "user",
+        content: trimmed,
+        mode: null,
+        toolTrace: [],
+        cards: [],
+      },
+      {
+        id: assistantMsgId,
+        role: "assistant",
+        content: "",
+        mode: activeMode,
+        toolTrace: [],
+        cards: [],
+      },
+    ]);
+
+    try {
+      const res = await fetch("/api/v1/concierge/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...(conversationId ? { conversationId } : {}),
+          message: trimmed,
+          idempotencyKey,
+        }),
+      });
+
+      if (!res.ok || !res.body) {
+        const body = (await res.json().catch(() => ({}))) as {
+          error?: { message?: string };
+        };
+        setError(body.error?.message ?? "Unable to reach concierge.");
+        setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const frames = buffer.split("\n\n");
+        buffer = frames.pop() ?? "";
+
+        for (const frame of frames) {
+          const line = frame
+            .split("\n")
+            .find((l) => l.startsWith("data: "));
+          if (!line) continue;
+
+          const parsed = JSON.parse(line.slice(6)) as
+            | ConciergeSseEvent
+            | { type: "meta"; conversationId: string };
+
+          if (parsed.type === "meta") {
+            setConversationId(parsed.conversationId);
+          } else if (parsed.type === "status") {
+            setStatusText(parsed.text);
+            setActiveMode(parsed.mode);
+          } else if (parsed.type === "token") {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId
+                  ? { ...m, content: m.content + parsed.text }
+                  : m,
+              ),
+            );
+          } else if (parsed.type === "tool_result") {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId
+                  ? {
+                      ...m,
+                      toolTrace: [...m.toolTrace, parsed.trace],
+                      cards: parsed.card ? [...m.cards, parsed.card] : m.cards,
+                    }
+                  : m,
+              ),
+            );
+          } else if (parsed.type === "notice") {
+            setStatusText(parsed.text);
+          } else if (parsed.type === "error") {
+            setError(parsed.message);
+          } else if (parsed.type === "done") {
+            setActiveMode(parsed.mode);
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId
+                  ? {
+                      ...m,
+                      mode: parsed.mode,
+                      content: parsed.content || m.content,
+                      toolTrace: parsed.toolTrace,
+                      cards: parsed.cards,
+                    }
+                  : m,
+              ),
+            );
+          }
+        }
+      }
+
+      await refreshConversations();
+    } catch {
+      setError("Stream connection failed. Please try again.");
+    } finally {
+      setStreaming(false);
+      setStatusText(null);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-12">
+      {/* Sidebar: Conversations */}
+      <aside className="space-y-4 lg:col-span-3">
+        <Card className="p-4">
+          <Button
+            variant="primary"
+            size="sm"
+            className="w-full"
+            onClick={startNewChat}
+          >
+            <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+            <span>New conversation</span>
+          </Button>
+
+          <div className="mt-4 space-y-1.5">
+            <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+              Recent threads
+            </p>
+            {conversations.length === 0 ? (
+              <p className="px-2 py-2 text-xs text-ink-secondary">
+                No conversations yet.
+              </p>
+            ) : (
+              <ul className="max-h-72 space-y-1 overflow-y-auto">
+                {conversations.map((c) => (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      onClick={() => loadConversation(c.id)}
+                      className={`w-full truncate rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                        c.id === conversationId
+                          ? "bg-surface-subtle font-medium text-accent-primary"
+                          : "text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+                      }`}
+                    >
+                      {c.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Card>
+
+        <Card className="space-y-2 bg-surface-subtle/60 p-4 text-xs text-ink-secondary">
+          <p className="flex items-center gap-1.5 font-semibold text-ink-primary">
+            <ShieldCheck className="h-3.5 w-3.5 text-accent-primary" aria-hidden="true" />
+            <span>Enforced Safety Profile</span>
+          </p>
+          <p>
+            Diet: <strong className="text-ink-primary">{dietaryLabel}</strong>
+          </p>
+          <p>
+            Excluded:{" "}
+            <strong className="text-ink-primary">
+              {excludedAllergens.length > 0
+                ? excludedAllergens.join(", ")
+                : "None"}
+            </strong>
+          </p>
+          <p className="text-[11px]">
+            High-value (&gt;₹2,000) orders always require human-only step-up
+            verification in /cart.
+          </p>
+        </Card>
+      </aside>
+
+      {/* Main Concierge Canvas */}
+      <div className="flex flex-col gap-4 lg:col-span-9">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-hairline bg-surface-card px-4 py-3">
+          <div className="flex items-center gap-2 text-sm font-medium text-ink-primary">
+            <Sparkles className="h-4 w-4 text-accent-warm" aria-hidden="true" />
+            <span>Twiggy Genie Concierge</span>
+          </div>
+          <span
+            data-testid="ai-mode-badge"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium ${
+              activeMode === "gemini"
+                ? "border-accent-primary/30 bg-accent-primary/10 text-accent-primary"
+                : "border-accent-warm/35 bg-safety-warn-bg text-safety-warn"
+            }`}
+          >
+            {activeMode === "gemini"
+              ? "Mode: gemini (@google/genai)"
+              : "Mode: local_fallback (offline deterministic)"}
+          </span>
+        </div>
+
+        <Card className="flex min-h-[28rem] flex-col p-4 sm:p-6">
+          <div
+            aria-live="polite"
+            className="flex-1 space-y-5 overflow-y-auto pb-4"
+          >
+            {messages.length === 0 ? (
+              <div className="space-y-4 py-6 text-center">
+                <h2 className="font-display text-2xl font-medium text-ink-primary">
+                  What are you craving today?
+                </h2>
+                <p className="mx-auto max-w-lg text-sm text-ink-secondary">
+                  Ask across Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and
+                  Pune. Every recommendation uses grounded Smart Meal Match
+                  scoring and deterministic dietary/allergen guardrails.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2 pt-2">
+                  {QUICK_PROMPTS.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => sendMessage(prompt)}
+                      className="rounded-full border border-border-hairline bg-surface-canvas px-3.5 py-2 text-xs font-medium text-ink-primary transition-colors hover:border-accent-primary/40 hover:bg-surface-subtle"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={
+                    msg.role === "user"
+                      ? "ml-auto max-w-[85%] rounded-2xl bg-accent-primary px-4 py-3 text-sm text-white"
+                      : "max-w-full rounded-2xl border border-border-hairline bg-surface-card p-4 text-sm text-ink-primary"
+                  }
+                >
+                  {msg.role === "assistant" && msg.mode ? (
+                    <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
+                      {msg.mode}
+                    </p>
+                  ) : null}
+                  <p className="whitespace-pre-wrap leading-relaxed">
+                    {msg.content || (streaming ? "…" : "")}
+                  </p>
+                  {msg.cards.map((card, idx) => (
+                    <ConciergeCardView key={idx} card={card} />
+                  ))}
+                  {msg.role === "assistant" ? (
+                    <ToolTraceAccordion trace={msg.toolTrace} />
+                  ) : null}
+                </div>
+              ))
+            )}
+
+            {statusText ? (
+              <p className="flex items-center gap-2 font-mono text-xs text-accent-primary">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <span>{statusText}</span>
+              </p>
+            ) : null}
+
+            {error ? (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-safety-block/30 bg-safety-block-bg px-4 py-3 text-xs text-safety-block"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            ) : null}
+            <div ref={endRef} />
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendMessage(input);
+            }}
+            className="flex items-end gap-2.5 border-t border-border-hairline pt-4"
+          >
+            <div className="flex-1">
+              <label htmlFor="concierge-input" className="sr-only">
+                Ask Twiggy Genie concierge
+              </label>
+              <input
+                id="concierge-input"
+                type="text"
+                maxLength={1000}
+                placeholder="Ask for Jain dinner under ₹450, check your cart, or preview an order…"
+                value={input}
+                disabled={streaming}
+                onChange={(e) => setInput(e.target.value)}
+                className="min-h-11 w-full rounded-xl border border-border-hairline bg-surface-canvas px-4 text-sm text-ink-primary placeholder:text-ink-secondary/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={streaming || !input.trim()}
+            >
+              {streaming ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Send className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">Send</span>
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -27,6 +27,7 @@ const EXPECTED_TABLES = [
   "EvalRun",
   "EvalResult",
   "AuditEvent",
+  "AiIdempotencyRecord",
 ] as const;
 
 describe("database baseline migration, demo seed & /api/health", () => {
@@ -80,7 +81,7 @@ describe("database baseline migration, demo seed & /api/health", () => {
     for (const table of EXPECTED_TABLES) {
       expect(tableNames.has(table), `Expected table ${table} to exist`).toBe(true);
     }
-    expect(tableNames.size).toBe(19);
+    expect(tableNames.size).toBe(EXPECTED_TABLES.length);
   });
 
   it("enforces unique constraints on User.email and Order.confirmationIdRef", async () => {
