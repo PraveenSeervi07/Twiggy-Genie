@@ -17,17 +17,17 @@ Requirements for the India AI Open competition release. Mapped 1:1 to roadmap ph
 
 ### Discovery & Multi-City Catalog (`DISC`)
 
-- [ ] **DISC-01**: User can filter and search restaurants across all 6 mandatory cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune
-- [ ] **DISC-02**: User can search restaurants and dishes by keyword, cuisine, locality, rating, prep time, and open status with pagination
-- [ ] **DISC-03**: User can open a dedicated restaurant detail page showing metadata, service info, dietary badges, allergen transparency notes, and categorized menu sections
-- [ ] **DISC-04**: User can filter menu items by price/budget ceiling (INR), category, dietary tag, and excluded allergens
-- [ ] **DISC-05**: User can discover dishes across restaurants using budget-aware constraints (e.g., max ₹ per dish or per meal)
+- [x] **DISC-01**: User can filter and search restaurants across all 6 mandatory cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune
+- [x] **DISC-02**: User can search restaurants and dishes by keyword, cuisine, locality, rating, prep time, and open status with pagination
+- [x] **DISC-03**: User can open a dedicated restaurant detail page showing metadata, service info, dietary badges, allergen transparency notes, and categorized menu sections
+- [x] **DISC-04**: User can filter menu items by price/budget ceiling (INR), category, dietary tag, and excluded allergens
+- [x] **DISC-05**: User can discover dishes across restaurants using budget-aware constraints (e.g., max ₹ per dish or per meal)
 
 ### Dietary, Allergen & Safety Enforcement (`SAFE`)
 
-- [ ] **SAFE-01**: Every dish stores an explicit canonical dietary classification (`veg`, `jain`, `eggetarian`, `non_veg`), with `jain` treated as a strict subset of `veg` (no onion, garlic, or root vegetables unless explicitly verified)
-- [ ] **SAFE-02**: Every dish stores structured allergen tags and an `allergenConfidence` status (`verified`, `declared`, `unknown`); `unknown` items are flagged and never silently guaranteed allergen-free
-- [ ] **SAFE-03**: User can save default dietary profile and allergen exclusions, persisted in SQLite and applied automatically across discovery, AI recommendations, and cart checks
+- [x] **SAFE-01**: Every dish stores an explicit canonical dietary classification (`veg`, `jain`, `eggetarian`, `non_veg`), with `jain` treated as a strict subset of `veg` (no onion, garlic, or root vegetables unless explicitly verified)
+- [x] **SAFE-02**: Every dish stores structured allergen tags and an `allergenConfidence` status (`verified`, `declared`, `unknown`); `unknown` items are flagged and never silently guaranteed allergen-free
+- [x] **SAFE-03**: User can save default dietary profile and allergen exclusions, persisted in SQLite and applied automatically across discovery, AI recommendations, and cart checks
 - [ ] **SAFE-04**: Server-side deterministic policy engine blocks or warns on cart additions and order previews that violate the user's saved/explicit dietary profile or allergen exclusions (regardless of LLM output)
 - [ ] **SAFE-05**: All user prompts, dish descriptions, and restaurant notes are treated as untrusted data with prompt-injection defenses (delimiter isolation, strict Zod tool input schemas, tool allowlisting, no secret leakage, no bypassed confirmation rules)
 
@@ -104,14 +104,14 @@ Deferred beyond the India AI Open v1 competition scope.
 | AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Complete |
 | AUTH-05 | Phase 1 | Complete |
-| DISC-01 | Phase 2 | Pending |
-| DISC-02 | Phase 2 | Pending |
-| DISC-03 | Phase 2 | Pending |
-| DISC-04 | Phase 2 | Pending |
-| DISC-05 | Phase 2 | Pending |
-| SAFE-01 | Phase 2 | Pending |
-| SAFE-02 | Phase 2 | Pending |
-| SAFE-03 | Phase 2 | Pending |
+| DISC-01 | Phase 2 | Complete |
+| DISC-02 | Phase 2 | Complete |
+| DISC-03 | Phase 2 | Complete |
+| DISC-04 | Phase 2 | Complete |
+| DISC-05 | Phase 2 | Complete |
+| SAFE-01 | Phase 2 | Complete |
+| SAFE-02 | Phase 2 | Complete |
+| SAFE-03 | Phase 2 | Complete |
 | SAFE-04 | Phase 3 | Pending |
 | ORDR-01 | Phase 3 | Pending |
 | ORDR-02 | Phase 3 | Pending |

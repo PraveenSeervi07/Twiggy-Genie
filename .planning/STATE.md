@@ -5,14 +5,14 @@
 See: [.planning/PROJECT.md](file:///Users/praveensirvi/Desktop/Twiggy-Genie/.planning/PROJECT.md) (updated 2026-12-23)
 
 **Core value:** A user can safely discover, compare, assemble, preview, and confirm a meal order—via web UI, conversational concierge, or remote MCP client—with zero unconfirmed orders and zero silent violations of dietary or allergen constraints.
-**Current focus:** Phase 1 Complete (Foundation, Auth & Database Baseline) — Ready for Phase 2 planning/discussion.
+**Current focus:** Phase 2 Complete (Multi-City Catalog, Safety Metadata & Discovery) — Ready for Phase 3 discussion/planning.
 
 ## Current Position
 
-- **Phase:** 1 of 8 complete (`01-01`, `01-02`, `01-03`, `01-04` all complete and verified)
-- **Next Phase:** Phase 2 — Multi-City Catalog, Safety Metadata & Discovery
-- **Status:** Phase 2 plans ready (`02-01` through `02-04`) — Ready for `/gsd-execute-phase 2`
-- **Progress:** 12.5% phases complete (4/43 v1 requirements verified)
+- **Phase:** 2 of 8 complete (`02-01` through `02-04` implemented and verified; 63/63 tests, lint, typecheck, production build passing)
+- **Next Phase:** Phase 3 — Safe Cart, Confirmation Gate, >₹2,000 Step-Up & Order Lifecycle
+- **Status:** Phase 2 documentation finalized — Ready for `/gsd-discuss-phase 3` or `/gsd-plan-phase 3`
+- **Progress:** 25% phases complete (12/43 v1 requirements verified)
 
 ## Planning Artifacts Created
 
@@ -42,6 +42,10 @@ See: [.planning/PROJECT.md](file:///Users/praveensirvi/Desktop/Twiggy-Genie/.pla
 ## Accumulated Decisions
 
 - See `Key Decisions` table in `.planning/PROJECT.md`.
+
+## Deferred Features (Future Planning)
+
+- **Kitchen Separation Intelligence** — Not planned or implemented in Phase 2. Recorded for future planning/scoping (e.g., tracking dedicated veg/Jain/non-veg kitchen lines, shared fryers/tandoors, and cross-contamination risk metadata).
 
 ---
 *Last updated: 2026-12-23 after initialization*
