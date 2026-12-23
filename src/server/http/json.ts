@@ -6,7 +6,7 @@ const DEFAULT_MAX_BODY_BYTES = 16 * 1024; // 16 KB
 
 export async function readValidatedJson<T>(
   request: Request,
-  schema: z.ZodType<T>,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
   maxBytes: number = DEFAULT_MAX_BODY_BYTES,
 ): Promise<T> {
   const contentLength = request.headers.get("content-length");

@@ -10,6 +10,7 @@ import {
   Star,
 } from "lucide-react";
 import { EditorialPlaceholder } from "@/components/catalog/editorial-placeholder";
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import {
   AllergenConfidenceBadge,
   DietaryBadge,
@@ -50,7 +51,13 @@ export async function generateMetadata({
   }
 }
 
-function DishCard({ dish }: { dish: MenuDishItem }) {
+function DishCard({
+  dish,
+  isRestaurantOpen,
+}: {
+  dish: MenuDishItem;
+  isRestaurantOpen: boolean;
+}) {
   return (
     <Card className="p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -96,6 +103,14 @@ function DishCard({ dish }: { dish: MenuDishItem }) {
               {dish.prepMinutes} min
             </span>
           ) : null}
+          <AddToCartButton
+            dishId={dish.id}
+            dishName={dish.name}
+            isRestaurantOpen={isRestaurantOpen}
+            isAvailable={true}
+            safetyStatus={dish.safety.status}
+            safetyReasons={dish.safety.reasons}
+          />
         </div>
       </div>
     </Card>
@@ -221,9 +236,12 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
             ? ` · ${restrictedCount} hidden by active dietary/allergen guardrails`
             : ""}
         </span>
-        <span className="font-mono text-accent-primary">
-          Cart &amp; ordering arrive in Phase 3
-        </span>
+        <Link
+          href="/cart"
+          className="font-mono font-medium text-accent-primary hover:underline"
+        >
+          View cart →
+        </Link>
       </div>
 
       {/* Safe Categorized Menu */}
@@ -234,7 +252,11 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
           </h2>
           <div className="grid gap-4">
             {dishes.map((dish) => (
-              <DishCard key={dish.id} dish={dish} />
+              <DishCard
+                key={dish.id}
+                dish={dish}
+                isRestaurantOpen={restaurant.isOpen}
+              />
             ))}
           </div>
         </div>
@@ -255,7 +277,11 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
           </p>
           <div className="grid gap-4">
             {needsVerificationDishes.map((dish) => (
-              <DishCard key={dish.id} dish={dish} />
+              <DishCard
+                key={dish.id}
+                dish={dish}
+                isRestaurantOpen={restaurant.isOpen}
+              />
             ))}
           </div>
         </div>

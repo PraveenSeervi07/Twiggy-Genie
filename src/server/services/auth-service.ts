@@ -10,6 +10,7 @@ import {
 } from "@/server/auth/session";
 import { sanitizeReturnTo } from "@/lib/security/redirect";
 import type { LoginInput, RegisterInput } from "@/server/validation/auth";
+import { recordAuditEvent } from "./audit-service";
 
 // Fixed synthetic hash used solely to keep login timing more uniform when an email is absent.
 const DUMMY_PASSWORD_HASH =
@@ -20,27 +21,6 @@ export interface AuthResult {
   sessionToken: string;
   expiresAt: Date;
   redirectTo: string;
-}
-
-async function recordAuditEvent(params: {
-  userId?: string | null;
-  action: string;
-  outcome: "allow" | "deny" | "error";
-  meta?: Record<string, string | number | boolean>;
-}): Promise<void> {
-  try {
-    await prisma.auditEvent.create({
-      data: {
-        userId: params.userId ?? null,
-        channel: "web",
-        action: params.action,
-        outcome: params.outcome,
-        metaJson: params.meta ? JSON.stringify(params.meta) : null,
-      },
-    });
-  } catch {
-    // Audit logging failures should never mask the primary auth response.
-  }
 }
 
 export async function registerUser(input: RegisterInput): Promise<AuthResult> {

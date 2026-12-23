@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { getCurrentUser } from "@/server/auth/session";
+import { getCart } from "@/server/services/cart-service";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -41,6 +42,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const user = await getCurrentUser();
+  const cartCount = user ? (await getCart(user.id)).itemCount : 0;
 
   return (
     <html
@@ -64,6 +66,7 @@ export default async function RootLayout({
                 }
               : null
           }
+          cartCount={cartCount}
           signOutSlot={user ? <LogoutButton /> : null}
         />
         <main id="main-content" className="flex-1">

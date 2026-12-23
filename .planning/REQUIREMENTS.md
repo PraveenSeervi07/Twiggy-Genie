@@ -28,7 +28,7 @@ Requirements for the India AI Open competition release. Mapped 1:1 to roadmap ph
 - [x] **SAFE-01**: Every dish stores an explicit canonical dietary classification (`veg`, `jain`, `eggetarian`, `non_veg`), with `jain` treated as a strict subset of `veg` (no onion, garlic, or root vegetables unless explicitly verified)
 - [x] **SAFE-02**: Every dish stores structured allergen tags and an `allergenConfidence` status (`verified`, `declared`, `unknown`); `unknown` items are flagged and never silently guaranteed allergen-free
 - [x] **SAFE-03**: User can save default dietary profile and allergen exclusions, persisted in SQLite and applied automatically across discovery, AI recommendations, and cart checks
-- [ ] **SAFE-04**: Server-side deterministic policy engine blocks or warns on cart additions and order previews that violate the user's saved/explicit dietary profile or allergen exclusions (regardless of LLM output)
+- [x] **SAFE-04**: Server-side deterministic policy engine blocks or warns on cart additions and order previews that violate the user's saved/explicit dietary profile or allergen exclusions (regardless of LLM output)
 - [ ] **SAFE-05**: All user prompts, dish descriptions, and restaurant notes are treated as untrusted data with prompt-injection defenses (delimiter isolation, strict Zod tool input schemas, tool allowlisting, no secret leakage, no bypassed confirmation rules)
 
 ### Intelligence & Differentiation (`INTL`)
@@ -42,13 +42,13 @@ Requirements for the India AI Open competition release. Mapped 1:1 to roadmap ph
 
 ### Cart, Confirmation & Order Lifecycle (`ORDR`)
 
-- [ ] **ORDR-01**: User can add dishes with quantity, customization notes, and dietary/allergen verification to a persistent cart; adding from a second restaurant prompts explicit clear-and-switch confirmation
-- [ ] **ORDR-02**: User can view, edit quantities, remove items, and clear their cart via UI, conversational concierge, or MCP
-- [ ] **ORDR-03**: User can generate an order preview calculating itemized subtotal, taxes/fees (explicit formula), total INR, ETA estimate, dietary/allergen check summary, and a **cryptographically random, unexpired, single-use `confirmationId`** bound to user + cart hash + price snapshot
-- [ ] **ORDR-04**: Order placement **must** fail cleanly unless given a valid, unexpired, unused `confirmationId` matching the current user and exact cart snapshot
-- [ ] **ORDR-05**: Orders with server-computed total **strictly greater than ₹2,000** (`> 200000` paise) require an **additional explicit step-up confirmation** (`highValueConfirmed: true` + separate `highValueConfirmationToken` issued only after explicit user acknowledgment of the high-value warning)
-- [ ] **ORDR-06**: User can track an order through validated lifecycle states (`confirmed` → `preparing` → `out_for_delivery` → `delivered`, or `cancelled`) with timestamps and live-updating status timeline
-- [ ] **ORDR-07**: User can cancel an eligible order (before `out_for_delivery`) with an optional reason; terminal/dispatched orders reject cancellation with clear conflict error
+- [x] **ORDR-01**: User can add dishes with quantity, customization notes, and dietary/allergen verification to a persistent cart; adding from a second restaurant prompts explicit clear-and-switch confirmation
+- [x] **ORDR-02**: User can view, edit quantities, remove items, and clear their cart via UI, conversational concierge, or MCP
+- [x] **ORDR-03**: User can generate an order preview calculating itemized subtotal, taxes/fees (explicit formula), total INR, ETA estimate, dietary/allergen check summary, and a **cryptographically random, unexpired, single-use `confirmationId`** bound to user + cart hash + price snapshot
+- [x] **ORDR-04**: Order placement **must** fail cleanly unless given a valid, unexpired, unused `confirmationId` matching the current user and exact cart snapshot
+- [x] **ORDR-05**: Orders with server-computed total **strictly greater than ₹2,000** (`> 200000` paise) require an **additional explicit step-up confirmation** (`highValueConfirmed: true` + separate `highValueConfirmationToken` issued only after explicit user acknowledgment of the high-value warning)
+- [x] **ORDR-06**: User can track an order through validated lifecycle states (`confirmed` → `preparing` → `out_for_delivery` → `delivered`, or `cancelled`) with timestamps and live-updating status timeline
+- [x] **ORDR-07**: User can cancel an eligible order (before `out_for_delivery`) with an optional reason; terminal/dispatched orders reject cancellation with clear conflict error
 
 ### Remote MCP Server (`MCP`)
 
@@ -112,14 +112,14 @@ Deferred beyond the India AI Open v1 competition scope.
 | SAFE-01 | Phase 2 | Complete |
 | SAFE-02 | Phase 2 | Complete |
 | SAFE-03 | Phase 2 | Complete |
-| SAFE-04 | Phase 3 | Pending |
-| ORDR-01 | Phase 3 | Pending |
-| ORDR-02 | Phase 3 | Pending |
-| ORDR-03 | Phase 3 | Pending |
-| ORDR-04 | Phase 3 | Pending |
-| ORDR-05 | Phase 3 | Pending |
-| ORDR-06 | Phase 3 | Pending |
-| ORDR-07 | Phase 3 | Pending |
+| SAFE-04 | Phase 3 | Complete |
+| ORDR-01 | Phase 3 | Complete |
+| ORDR-02 | Phase 3 | Complete |
+| ORDR-03 | Phase 3 | Complete |
+| ORDR-04 | Phase 3 | Complete |
+| ORDR-05 | Phase 3 | Complete |
+| ORDR-06 | Phase 3 | Complete |
+| ORDR-07 | Phase 3 | Complete |
 | INTL-01 | Phase 4 | Pending |
 | INTL-02 | Phase 4 | Pending |
 | INTL-03 | Phase 4 | Pending |

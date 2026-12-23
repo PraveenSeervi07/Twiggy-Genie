@@ -193,12 +193,15 @@ model OrderConfirmation {
   safetySummaryJson        String
   expiresAt                DateTime
   usedAt                   DateTime?
+  invalidatedAt            DateTime?
+  invalidationReason       String?
   createdAt                DateTime  @default(now())
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   order Order?
 
   @@index([userId, expiresAt])
+  @@index([userId, usedAt, invalidatedAt])
 }
 
 model Order {

@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { MobileNav } from "./mobile-nav";
 
@@ -23,10 +24,15 @@ export interface SiteHeaderUser {
 
 export interface SiteHeaderProps {
   user?: SiteHeaderUser | null;
+  cartCount?: number;
   signOutSlot?: React.ReactNode;
 }
 
-export function SiteHeader({ user = null, signOutSlot }: SiteHeaderProps) {
+export function SiteHeader({
+  user = null,
+  cartCount = 0,
+  signOutSlot,
+}: SiteHeaderProps) {
   const displayName = user ? user.name?.trim() || user.email : null;
   const avatarInitial = displayName ? displayName.charAt(0).toUpperCase() : "?";
 
@@ -62,6 +68,14 @@ export function SiteHeader({ user = null, signOutSlot }: SiteHeaderProps) {
         <div className="hidden items-center gap-2.5 md:flex">
           {user ? (
             <>
+              <Link
+                href="/cart"
+                aria-label={`Cart (${cartCount} item${cartCount === 1 ? "" : "s"})`}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border-hairline bg-surface-card px-3 text-xs font-mono font-medium text-ink-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+              >
+                <ShoppingBag className="h-3.5 w-3.5 text-accent-primary" aria-hidden="true" />
+                <span>Cart ({cartCount})</span>
+              </Link>
               <Link
                 href="/preferences"
                 className="inline-flex min-h-10 max-w-52 items-center gap-2 rounded-full border border-border-hairline bg-surface-card pl-1.5 pr-3.5 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
