@@ -5,14 +5,14 @@
 See: [.planning/PROJECT.md](file:///Users/praveensirvi/Desktop/Twiggy-Genie/.planning/PROJECT.md) (updated 2026-12-23)
 
 **Core value:** A user can safely discover, compare, assemble, preview, and confirm a meal order—via web UI, conversational concierge, or remote MCP client—with zero unconfirmed orders and zero silent violations of dietary or allergen constraints.
-**Current focus:** Phase 4 Complete (AI Concierge, Explainable Recommendations & Prompt Safety) — Ready for Phase 5.
+**Current focus:** Phase 5 Complete (High-Value Differentiators: Ingredient Intelligence, Dish Comparison, Budget Optimizer) — Ready for Phase 6.
 
 ## Current Position
 
-- **Phase:** 4 of 8 complete (`04-01` through `04-04` implemented and verified; 84/84 tests, lint, typecheck, production build passing)
-- **Next Phase:** Phase 5 — High-Value Differentiators (Ingredient Intelligence, Dish Comparison, Budget Optimizer)
-- **Status:** Phase 4 complete — Ready for `/gsd-discuss-phase 5` or `/gsd-plan-phase 5`
-- **Progress:** 50% phases complete (24/43 v1 requirements verified)
+- **Phase:** 5 of 8 complete (`INTL-04`, `INTL-05`, `INTL-06` implemented and verified; 89/89 tests across 14 files, lint, typecheck, production build passing)
+- **Next Phase:** Phase 6 — Remote MCP Server, Adaptive Food Memory, Multi-Step Planning & Agent Activity Timeline
+- **Status:** Phase 5 complete — Ready for Phase 6
+- **Progress:** 62.5% phases complete (27/43 v1 requirements verified)
 
 ## Planning Artifacts Created
 

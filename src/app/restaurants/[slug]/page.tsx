@@ -10,6 +10,8 @@ import {
   Star,
 } from "lucide-react";
 import { EditorialPlaceholder } from "@/components/catalog/editorial-placeholder";
+import { DishCompareTray } from "@/components/catalog/dish-compare-tray";
+import { IngredientIntelligencePanel } from "@/components/catalog/ingredient-intelligence-panel";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import {
   AllergenConfidenceBadge,
@@ -91,6 +93,7 @@ function DishCard({
                 : "No major listed allergens declared."}
             </p>
           )}
+          <IngredientIntelligencePanel report={dish.ingredientIntelligence} />
         </div>
 
         <div className="flex shrink-0 flex-row items-center justify-between gap-2 sm:flex-col sm:items-end">
@@ -243,6 +246,10 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
           View cart →
         </Link>
       </div>
+
+      <DishCompareTray
+        dishes={safeDishes.map((d) => ({ id: d.id, name: d.name }))}
+      />
 
       {/* Safe Categorized Menu */}
       {Array.from(groupedSafe.entries()).map(([category, dishes]) => (

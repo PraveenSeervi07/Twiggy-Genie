@@ -12,6 +12,10 @@ import {
   type SafetyPolicy,
   type SafetyProfile,
 } from "./safety-policy";
+import {
+  buildIngredientIntelligence,
+  type IngredientIntelligenceReport,
+} from "./ingredient-intelligence";
 
 function parseStringArray(raw: string): string[] {
   try {
@@ -204,6 +208,7 @@ export interface MenuDishItem {
   keyIngredients: string[];
   allergens: Array<{ allergen: string; severity: string; source: string | null }>;
   safety: DishSafetyEvaluation;
+  ingredientIntelligence: IngredientIntelligenceReport;
 }
 
 export interface RestaurantMenuResult {
@@ -277,6 +282,7 @@ export async function getRestaurantMenuBySlug(
     }
 
     const safety = evaluateDishSafety(d, effectivePolicy);
+    const keyIngredients = parseStringArray(d.keyIngredientsJson);
     const mapped: MenuDishItem = {
       id: d.id,
       slug: d.slug,
@@ -291,9 +297,20 @@ export async function getRestaurantMenuBySlug(
       spiceLevel: d.spiceLevel,
       prepMinutes: d.prepMinutes,
       isSignature: d.isSignature,
-      keyIngredients: parseStringArray(d.keyIngredientsJson),
+      keyIngredients,
       allergens: d.allergens,
       safety,
+      ingredientIntelligence: buildIngredientIntelligence(
+        {
+          dietaryType: d.dietaryType,
+          containsOnionGarlic: d.containsOnionGarlic,
+          allergenConfidence: d.allergenConfidence,
+          keyIngredients,
+          allergens: d.allergens,
+        },
+        effectivePolicy,
+        safety,
+      ),
     };
 
     if (safety.status === "safe") {

@@ -84,7 +84,7 @@ function clampScore(value: number): number {
  * - Preparation time:                     12 pts
  * - Signature dish bonus:                  8 pts
  */
-function scoreDish(params: {
+export function scoreDish(params: {
   dish: {
     pricePaise: number;
     dietaryType: string;

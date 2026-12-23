@@ -11,6 +11,8 @@ export interface NavLink {
 
 export const NAV_LINKS: readonly NavLink[] = [
   { href: "/discover", label: "Discover" },
+  { href: "/compare", label: "Compare" },
+  { href: "/optimizer", label: "Optimizer" },
   { href: "/concierge", label: "Concierge" },
   { href: "/orders", label: "Orders" },
   { href: "/developers", label: "Developers" },

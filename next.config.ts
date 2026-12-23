@@ -1,10 +1,11 @@
+
 import type { NextConfig } from "next";
 
-// Pragmatic baseline CSP for Next.js App Router dev/hydration.
-// Future hardening: tighten script-src/style-src with per-request nonces.
+const isDevelopment = process.env.NODE_ENV === "development";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
