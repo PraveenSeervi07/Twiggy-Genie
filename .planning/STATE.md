@@ -11,7 +11,7 @@ See: [.planning/PROJECT.md](file:///Users/praveensirvi/Desktop/Twiggy-Genie/.pla
 
 - **Phase:** 1 of 8 complete (`01-01`, `01-02`, `01-03`, `01-04` all complete and verified)
 - **Next Phase:** Phase 2 — Multi-City Catalog, Safety Metadata & Discovery
-- **Status:** Phase 2 context locked (`02-CONTEXT.md`) — Ready for `/gsd-plan-phase 2`
+- **Status:** Phase 2 plans ready (`02-01` through `02-04`) — Ready for `/gsd-execute-phase 2`
 - **Progress:** 12.5% phases complete (4/43 v1 requirements verified)
 
 ## Planning Artifacts Created
