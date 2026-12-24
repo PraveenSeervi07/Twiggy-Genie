@@ -14,6 +14,7 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: "/compare", label: "Compare" },
   { href: "/optimizer", label: "Optimizer" },
   { href: "/concierge", label: "Concierge" },
+  { href: "/reliability", label: "Reliability" },
   { href: "/orders", label: "Orders" },
   { href: "/developers", label: "Developers" },
 ] as const;

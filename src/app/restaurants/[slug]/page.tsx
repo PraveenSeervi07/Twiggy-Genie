@@ -114,6 +114,17 @@ function DishCard({
             safetyStatus={dish.safety.status}
             safetyReasons={dish.safety.reasons}
           />
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-mono text-ink-secondary">
+            <span
+              title={dish.transparency.disclaimer}
+              className="rounded-full border border-border-hairline bg-surface-subtle px-2 py-0.5"
+            >
+              Transparency {dish.transparency.score}/100
+            </span>
+            <span className="rounded-full border border-border-hairline bg-surface-subtle px-2 py-0.5">
+              Data: {dish.freshness.label}
+            </span>
+          </div>
         </div>
       </div>
     </Card>
@@ -224,7 +235,9 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
                 {restaurant.allergenPolicyNote}
               </p>
               <p className="mt-1 font-mono text-[11px] text-ink-secondary/80">
-                Provenance: {restaurant.dataProvenance}
+                Provenance: {restaurant.dataProvenance} · Restaurant data:{" "}
+                {restaurant.freshness.label} · Menu data:{" "}
+                {restaurant.menuFreshness.label}
               </p>
             </div>
           </CardContent>

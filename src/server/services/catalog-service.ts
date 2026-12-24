@@ -16,6 +16,15 @@ import {
   buildIngredientIntelligence,
   type IngredientIntelligenceReport,
 } from "./ingredient-intelligence";
+import {
+  computeFoodTransparencyScore,
+  type FoodTransparencyReport,
+} from "./food-transparency";
+import {
+  aggregateMenuFreshness,
+  evaluateDataFreshness,
+  type DataFreshnessIndicator,
+} from "./data-freshness";
 
 function parseStringArray(raw: string): string[] {
   try {
@@ -209,6 +218,8 @@ export interface MenuDishItem {
   allergens: Array<{ allergen: string; severity: string; source: string | null }>;
   safety: DishSafetyEvaluation;
   ingredientIntelligence: IngredientIntelligenceReport;
+  transparency: FoodTransparencyReport;
+  freshness: DataFreshnessIndicator;
 }
 
 export interface RestaurantMenuResult {
@@ -230,6 +241,8 @@ export interface RestaurantMenuResult {
     supportsJain: boolean;
     allergenPolicyNote: string | null;
     dataProvenance: string;
+    freshness: DataFreshnessIndicator;
+    menuFreshness: DataFreshnessIndicator;
   };
   effectivePolicy: SafetyPolicy;
   safeDishes: MenuDishItem[];
@@ -311,6 +324,15 @@ export async function getRestaurantMenuBySlug(
         effectivePolicy,
         safety,
       ),
+      transparency: computeFoodTransparencyScore({
+        keyIngredients,
+        allergenConfidence: d.allergenConfidence as "verified" | "declared" | "unknown",
+        dietaryType: d.dietaryType,
+        containsOnionGarlic: d.containsOnionGarlic,
+        prepMinutes: d.prepMinutes,
+        description: d.description,
+      }),
+      freshness: evaluateDataFreshness(d.updatedAt),
     };
 
     if (safety.status === "safe") {
@@ -341,6 +363,8 @@ export async function getRestaurantMenuBySlug(
       supportsJain: restaurant.supportsJain,
       allergenPolicyNote: restaurant.allergenPolicyNote,
       dataProvenance: restaurant.dataProvenance,
+      freshness: evaluateDataFreshness(restaurant.updatedAt),
+      menuFreshness: aggregateMenuFreshness(restaurant.dishes.map((d) => d.updatedAt)),
     },
     effectivePolicy,
     safeDishes,
