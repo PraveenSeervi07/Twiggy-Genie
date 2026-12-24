@@ -20,16 +20,16 @@ export function EditorialPlaceholder({
     <div
       aria-hidden="true"
       className={cn(
-        "relative flex items-center justify-center overflow-hidden rounded-xl border border-border-hairline bg-surface-subtle",
+        "blueprint-surface relative flex items-center justify-center overflow-hidden rounded-xl border border-border-hairline bg-surface-aubergine text-surface-canvas",
         className,
       )}
     >
       <div className="flex flex-col items-center gap-1 px-4 text-center">
-        <span className="font-display text-3xl font-medium tracking-[-0.04em] text-accent-primary/80">
+        <span className="font-display text-3xl font-medium tracking-[-0.04em] text-accent-saffron">
           {initials || "TG"}
         </span>
         {subtitle ? (
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-secondary">
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent-mauve">
             {subtitle.replaceAll("_", " ")}
           </span>
         ) : null}

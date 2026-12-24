@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CompareClient } from "@/components/catalog/compare-client";
+import { EditorialPageBanner } from "@/components/layout/editorial-page-banner";
 import { getCurrentUser } from "@/server/auth/session";
 import { prisma } from "@/server/db";
 import { compareDishes } from "@/server/services/dish-comparison-service";
@@ -64,32 +65,27 @@ export default async function ComparePage({
   }
 
   return (
-    <section className="mx-auto w-full max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <div className="space-y-2">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-warm">
-          Transparent Smart Meal Match
-        </p>
-        <h1 className="font-display text-4xl font-medium tracking-[-0.03em] text-ink-primary sm:text-[2.75rem]">
-          Side-by-Side Dish Comparison
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-ink-secondary">
-          Compare 2–3 dishes on price, dietary fit, allergen safety, preparation
-          time, and grounded Smart Meal Match score. Safety rules always override
-          scores.
-        </p>
-      </div>
-
-      <CompareClient
-        availableDishes={catalogDishes.map((d) => ({
-          id: d.id,
-          name: d.name,
-          restaurantName: d.restaurant.name,
-          city: d.restaurant.city,
-          pricePaise: d.pricePaise,
-        }))}
-        initialComparison={initialComparison}
-        initialSelectedIds={parsedIds}
+    <div className="w-full">
+      <EditorialPageBanner
+        eyebrow="Transparent Smart Meal Match"
+        title="Side-by-Side Dish Comparison"
+        description="Compare 2–3 dishes on price, dietary fit, allergen safety, preparation time, and grounded Smart Meal Match score. Safety rules always override scores."
+        tone="sage"
+        maxWidth="max-w-6xl"
       />
-    </section>
+      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+        <CompareClient
+          availableDishes={catalogDishes.map((d) => ({
+            id: d.id,
+            name: d.name,
+            restaurantName: d.restaurant.name,
+            city: d.restaurant.city,
+            pricePaise: d.pricePaise,
+          }))}
+          initialComparison={initialComparison}
+          initialSelectedIds={parsedIds}
+        />
+      </section>
+    </div>
   );
 }

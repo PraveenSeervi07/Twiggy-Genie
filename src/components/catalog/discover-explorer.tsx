@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AlertTriangle, Clock, Leaf, Search, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -361,13 +362,26 @@ export function DiscoverExplorer({
             <Link
               key={r.id}
               href={`/restaurants/${r.slug}`}
-              className="group flex flex-col rounded-2xl border border-border-hairline bg-surface-card p-4 transition-colors hover:border-accent-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+              data-cursor="restaurant"
+              className="group flex flex-col rounded-2xl border border-border-hairline bg-surface-card p-4 transition-all duration-200 hover:border-accent-coral hover:shadow-[0_16px_36px_-18px_rgba(33,19,33,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral"
             >
-              <EditorialPlaceholder
-                name={r.name}
-                subtitle={r.cuisineTags[0]}
-                className="aspect-[16/10] w-full"
-              />
+              {r.imagePath ? (
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border-hairline bg-surface-subtle">
+                  <Image
+                    src={r.imagePath}
+                    alt={`${r.name} in ${r.locality}, ${CITY_LABELS[r.city as City] ?? r.city}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+              ) : (
+                <EditorialPlaceholder
+                  name={r.name}
+                  subtitle={r.cuisineTags[0]}
+                  className="aspect-[16/10] w-full"
+                />
+              )}
               <div className="mt-4 flex flex-1 flex-col gap-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>

@@ -51,6 +51,22 @@ interface SeedRestaurant {
 
 const DATA_PROVENANCE = "curated_competition_seed";
 
+const RESTAURANT_IMAGE_PATHS: Readonly<Record<string, string>> = {
+  "adyar-leaf-and-grain": "/images/restaurants/adyar-leaf-and-grain.jpg",
+  "bandra-coastal-table": "/images/restaurants/bandra-coastal-table.jpg",
+  "banjara-satvik-table": "/images/restaurants/banjara-satvik-table.jpg",
+  "besant-nagar-bay-kitchen": "/images/restaurants/besant-nagar-bay-kitchen.jpg",
+  "deccan-dastarkhwan-jubilee": "/images/restaurants/deccan-dastarkhwan-jubilee.jpg",
+  "dilli-rasoi-connaught-place": "/images/restaurants/dilli-rasoi-connaught-place.jpg",
+  "gachibowli-bowl-co": "/images/restaurants/gachibowli-bowl-co.jpg",
+  "hauz-khas-green-table": "/images/restaurants/hauz-khas-green-table.jpg",
+  "koramangala-hearth-kitchen": "/images/restaurants/koramangala-hearth-kitchen.jpg",
+  "malleswaram-tiffin-room": "/images/restaurants/malleswaram-tiffin-room.jpg",
+  "mylapore-annam-house": "/images/restaurants/mylapore-annam-house.jpg",
+  "saket-bakers-and-curry": "/images/restaurants/saket-bakers-and-curry.jpg",
+  "sattvic-bistro-indiranagar": "/images/restaurants/sattvic-bistro-indiranagar.jpg",
+};
+
 export const SEED_RESTAURANTS: readonly SeedRestaurant[] = [
   // ===================== BENGALURU (3) =====================
   {
@@ -2180,6 +2196,7 @@ export async function seedCatalog(
         isOpen: r.isOpen,
         supportsJain: r.supportsJain,
         allergenPolicyNote: r.allergenPolicyNote,
+        imagePath: RESTAURANT_IMAGE_PATHS[r.slug] ?? null,
         dataProvenance: DATA_PROVENANCE,
       },
       create: {
@@ -2198,6 +2215,7 @@ export async function seedCatalog(
         isOpen: r.isOpen,
         supportsJain: r.supportsJain,
         allergenPolicyNote: r.allergenPolicyNote,
+        imagePath: RESTAURANT_IMAGE_PATHS[r.slug] ?? null,
         dataProvenance: DATA_PROVENANCE,
       },
     });

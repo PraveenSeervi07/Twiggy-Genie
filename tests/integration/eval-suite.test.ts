@@ -24,10 +24,11 @@ beforeAll(async () => {
 });
 
 describe("deterministic evaluation suite integration", () => {
-  it("executes all deterministic eval cases, persists results, and computes trend only with >= 2 runs", async () => {
+  it("executes all 30 deterministic eval cases (EVAL-01..EVAL-30), persists results, and computes trend only with >= 2 runs", async () => {
+    expect(DETERMINISTIC_EVAL_CASES).toHaveLength(30);
     const run1 = await runDeterministicEvalSuite(userId);
-    expect(run1.totalCases).toBe(DETERMINISTIC_EVAL_CASES.length);
-    expect(run1.passedCases).toBe(DETERMINISTIC_EVAL_CASES.length);
+    expect(run1.totalCases).toBe(30);
+    expect(run1.passedCases).toBe(30);
     expect(run1.passRate).toBe(100);
 
     const singleTrend = computeReliabilityTrend([run1]);

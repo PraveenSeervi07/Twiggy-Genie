@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
 import { OrderActions } from "@/components/orders/order-actions";
+import { OrderJourneyRoad } from "@/components/orders/order-journey-road";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatInr } from "@/lib/domain/catalog";
 import { ORDER_STATUS_LABELS } from "@/lib/domain/orders";
@@ -82,6 +83,9 @@ export default async function OrderDetailPage({
           {formatInr(order.totalPaise)}
         </span>
       </div>
+
+      {/* Page Road Progress Visualizer */}
+      <OrderJourneyRoad status={order.status} />
 
       {/* Simulated Timeline */}
       <Card>

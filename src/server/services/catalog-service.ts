@@ -54,6 +54,7 @@ export interface RestaurantSearchItem {
   isOpen: boolean;
   supportsJain: boolean;
   allergenPolicyNote: string | null;
+  imagePath: string | null;
   dataProvenance: string;
   safeDishCount: number;
   needsVerificationCount: number;
@@ -181,6 +182,7 @@ export async function searchRestaurants(
       isOpen: r.isOpen,
       supportsJain: r.supportsJain,
       allergenPolicyNote: r.allergenPolicyNote,
+      imagePath: r.imagePath,
       dataProvenance: r.dataProvenance,
       safeDishCount,
       needsVerificationCount,
@@ -240,6 +242,7 @@ export interface RestaurantMenuResult {
     isOpen: boolean;
     supportsJain: boolean;
     allergenPolicyNote: string | null;
+    imagePath: string | null;
     dataProvenance: string;
     freshness: DataFreshnessIndicator;
     menuFreshness: DataFreshnessIndicator;
@@ -362,6 +365,7 @@ export async function getRestaurantMenuBySlug(
       isOpen: restaurant.isOpen,
       supportsJain: restaurant.supportsJain,
       allergenPolicyNote: restaurant.allergenPolicyNote,
+      imagePath: restaurant.imagePath,
       dataProvenance: restaurant.dataProvenance,
       freshness: evaluateDataFreshness(restaurant.updatedAt),
       menuFreshness: aggregateMenuFreshness(restaurant.dishes.map((d) => d.updatedAt)),

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { CustomCursor } from "@/components/layout/custom-cursor";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { getCurrentUser } from "@/server/auth/session";
 import { getCart } from "@/server/services/cart-service";
@@ -73,6 +74,7 @@ export default async function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <CustomCursor />
       </body>
     </html>
   );

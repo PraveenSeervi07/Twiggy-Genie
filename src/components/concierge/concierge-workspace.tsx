@@ -9,18 +9,22 @@ import {
   MessageSquarePlus,
   Send,
   ShieldCheck,
-  Sparkles,
   Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { AiMode } from "@/server/env";
 import type { ConciergeCard, ConciergeSseEvent, ToolTraceEntry } from "@/server/ai/orchestrator";
+import type { TaskPlanDto } from "@/server/ai/plan-coordinator";
+import { applyPlanSseEvent } from "@/lib/concierge/plan-events";
 import type {
   ConciergeMessageDto,
   ConversationSummaryDto,
 } from "@/server/services/conversation-service";
+import { AgentPlanCard } from "./agent-plan-card";
 import { ConciergeCardView } from "./concierge-cards";
+import { GenieAsciiPulse } from "@/components/effects/genie-ascii-pulse";
+import { GenieParticleOrb } from "@/components/effects/genie-particle-orb";
 import { FoodMemoryPanel } from "./food-memory-panel";
 import { ActivityTimelinePanel } from "./activity-timeline-panel";
 
@@ -39,6 +43,7 @@ interface UiMessage {
   mode: string | null;
   toolTrace: ToolTraceEntry[];
   cards: ConciergeCard[];
+  plan?: TaskPlanDto;
 }
 
 export interface ConciergeWorkspaceProps {
@@ -123,6 +128,7 @@ export function ConciergeWorkspace({
   const [streaming, setStreaming] = React.useState(false);
   const [statusText, setStatusText] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [panelRefreshKey, setPanelRefreshKey] = React.useState(0);
   const endRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -257,6 +263,18 @@ export function ConciergeWorkspace({
           } else if (parsed.type === "status") {
             setStatusText(parsed.text);
             setActiveMode(parsed.mode);
+          } else if (
+            parsed.type === "plan_created" ||
+            parsed.type === "plan_step_update" ||
+            parsed.type === "plan_completed"
+          ) {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId
+                  ? { ...m, plan: applyPlanSseEvent(m.plan, parsed) }
+                  : m,
+              ),
+            );
           } else if (parsed.type === "token") {
             setMessages((prev) =>
               prev.map((m) =>
@@ -292,6 +310,7 @@ export function ConciergeWorkspace({
                       content: parsed.content || m.content,
                       toolTrace: parsed.toolTrace,
                       cards: parsed.cards,
+                      plan: applyPlanSseEvent(m.plan, parsed),
                     }
                   : m,
               ),
@@ -301,6 +320,7 @@ export function ConciergeWorkspace({
       }
 
       await refreshConversations();
+      setPanelRefreshKey((prev) => prev + 1);
     } catch {
       setError("Stream connection failed. Please try again.");
     } finally {
@@ -379,16 +399,13 @@ export function ConciergeWorkspace({
 
       {/* Main Concierge Canvas */}
       <div className="flex flex-col gap-4 lg:col-span-9">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-hairline bg-surface-card px-4 py-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-ink-primary">
-            <Sparkles className="h-4 w-4 text-accent-warm" aria-hidden="true" />
-            <span>Twiggy Genie Concierge</span>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-hairline bg-surface-card px-4 py-3">
+          <GenieAsciiPulse active={streaming} />
           <span
             data-testid="ai-mode-badge"
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium ${
               activeMode === "gemini"
-                ? "border-accent-primary/30 bg-accent-primary/10 text-accent-primary"
+                ? "border-accent-coral/35 bg-surface-aubergine text-accent-saffron"
                 : "border-accent-warm/35 bg-safety-warn-bg text-safety-warn"
             }`}
           >
@@ -404,8 +421,9 @@ export function ConciergeWorkspace({
             className="flex-1 space-y-5 overflow-y-auto pb-4"
           >
             {messages.length === 0 ? (
-              <div className="space-y-4 py-6 text-center">
-                <h2 className="font-display text-2xl font-medium text-ink-primary">
+              <div className="space-y-5 py-8 text-center">
+                <GenieParticleOrb active={streaming} />
+                <h2 className="font-display text-2xl font-medium text-ink-primary sm:text-3xl">
                   What are you craving today?
                 </h2>
                 <p className="mx-auto max-w-lg text-sm text-ink-secondary">
@@ -444,6 +462,9 @@ export function ConciergeWorkspace({
                   <p className="whitespace-pre-wrap leading-relaxed">
                     {msg.content || (streaming ? "…" : "")}
                   </p>
+                  {msg.role === "assistant" && msg.plan ? (
+                    <AgentPlanCard plan={msg.plan} />
+                  ) : null}
                   {msg.cards.map((card, idx) => (
                     <ConciergeCardView key={idx} card={card} />
                   ))}
@@ -512,8 +533,8 @@ export function ConciergeWorkspace({
         </Card>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <FoodMemoryPanel />
-          <ActivityTimelinePanel />
+          <FoodMemoryPanel refreshKey={panelRefreshKey} />
+          <ActivityTimelinePanel refreshKey={panelRefreshKey} />
         </div>
       </div>
     </div>

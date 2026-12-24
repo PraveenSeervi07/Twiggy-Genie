@@ -1,38 +1,57 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Surfaces */
-  --color-surface-canvas: #FAF7F2;
-  --color-surface-card: #FFFFFF;
-  --color-surface-subtle: #F2ECE2;
+  /* Twiggy Genie — Midnight Aubergine, Burnt Coral, Saffron & Butter Cream Identity */
+  --color-surface-canvas: #F8EBD7;
+  --color-surface-card: #FFF9F0;
+  --color-surface-subtle: #EFE0C8;
+  --color-surface-sage: #EEDEEB;
+  --color-surface-forest: #211321;
+  --color-surface-forest-soft: #362036;
+  --color-surface-aubergine: #211321;
+  --color-surface-aubergine-deep: #150B15;
 
   /* Ink */
-  --color-ink-primary: #1C1917;
-  --color-ink-secondary: #57534E;
+  --color-ink-primary: #211321;
+  --color-ink-secondary: #5E4A5D;
+  --color-ink-inverse: #F8EBD7;
+  --color-ink-inverse-muted: #D5C2D4;
 
-  /* Accents */
-  --color-accent-primary: #1B4332;
-  --color-accent-warm: #B45309;
+  /* Brand & Editorial Accents */
+  --color-accent-primary: #211321;
+  --color-accent-coral: #E56C43;
+  --color-accent-warm: #E56C43;
+  --color-accent-terracotta: #C84D24;
+  --color-accent-saffron: #F1C75B;
+  --color-accent-citrus: #F1C75B;
+  --color-accent-olive: #7D5E7B;
+  --color-accent-mauve: #B9A1B8;
+  --color-accent-sage: #E5D4E4;
 
-  /* Dietary */
+  /* Dietary (accessible high-contrast) */
   --color-diet-veg: #15803D;
   --color-diet-jain: #0F766E;
-  --color-diet-egg: #A16207;
+  --color-diet-egg: #92400E;
   --color-diet-nonveg: #B91C1C;
 
   /* Safety */
-  --color-safety-warn: #92400E;
-  --color-safety-warn-bg: #FEF3C7;
+  --color-safety-warn: #78350F;
+  --color-safety-warn-bg: #FEF0C7;
   --color-safety-block: #991B1B;
   --color-safety-block-bg: #FEE2E2;
 
   /* Hairlines & dividers */
-  --color-border-hairline: #E5DDD0;
+  --color-border-hairline: #DFCBB5;
+  --color-border-strong: #C9B1A0;
 
   /* Typography */
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -41,11 +60,142 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: #E56C43;
+  color: #FFF9F0;
 }
 
 :focus-visible {
-  outline: 2px solid #1B4332;
+  outline: 2px solid #E56C43;
   outline-offset: 2px;
+}
+
+/* Subtle dot pattern for Butter Cream editorial stages */
+.editorial-grid-bg {
+  background-image:
+    radial-gradient(rgba(33, 19, 33, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Blueprint Reveal grids */
+.blueprint-surface {
+  background-image:
+    linear-gradient(to right, rgba(33, 19, 33, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(33, 19, 33, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.blueprint-surface-dark {
+  background-image:
+    linear-gradient(to right, rgba(241, 199, 91, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(241, 199, 91, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Venom Button — liquid coral hover expansion */
+.venom-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.venom-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: radial-gradient(circle at center, #E56C43 0%, #C84D24 70%);
+  transform: scale(0);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.venom-cta:hover::before,
+.venom-cta:focus-visible::before {
+  transform: scale(1.12);
+}
+
+/* Liquid Distortion & Image Reveal */
+@keyframes liquid-reveal-in {
+  0% {
+    opacity: 0;
+    filter: blur(8px) saturate(1.25);
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0) saturate(1);
+    transform: scale(1);
+  }
+}
+
+.animate-liquid-reveal {
+  animation: liquid-reveal-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Letter Portal — restrained editorial mask entrance */
+@keyframes letter-portal-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+.animate-letter-portal {
+  animation: letter-portal-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Blueprint Reveal keyframes */
+@keyframes blueprint-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-blueprint-reveal {
+  animation: blueprint-reveal-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-blueprint-reveal-delay-1 {
+  animation: blueprint-reveal-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+.animate-blueprint-reveal-delay-2 {
+  animation: blueprint-reveal-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+/* Editorial nav link underline */
+.editorial-nav-link {
+  position: relative;
+}
+.editorial-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.45rem;
+  height: 2px;
+  border-radius: 999px;
+  background-color: #E56C43;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.editorial-nav-link:hover::after,
+.editorial-nav-link:focus-visible::after {
+  transform: scaleX(1);
 }
 
 @media (prefers-reduced-motion: reduce) {

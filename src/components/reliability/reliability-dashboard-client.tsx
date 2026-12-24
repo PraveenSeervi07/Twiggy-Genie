@@ -102,7 +102,7 @@ export function ReliabilityDashboardClient() {
             type="button"
             disabled={running}
             onClick={() => void handleRunSuite()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent-primary px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent-coral px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-terracotta disabled:opacity-50"
           >
             <Play className="h-4 w-4" />
             {running ? "Running suite…" : "Run Evaluation Suite"}
@@ -110,7 +110,7 @@ export function ReliabilityDashboardClient() {
         </div>
 
         {error ? (
-          <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+          <p role="alert" className="mt-4 rounded-lg border border-safety-block/30 bg-safety-block-bg px-3 py-2 text-xs text-safety-block">
             {error}
           </p>
         ) : null}
@@ -135,28 +135,40 @@ export function ReliabilityDashboardClient() {
           </p>
         ) : (
           <div className="mt-6 space-y-4">
-            <div className="flex flex-wrap gap-4 text-xs font-mono text-ink-secondary">
-              <span>
-                Pass rate: <strong className="text-ink-primary">{latest.passRate}%</strong>
-              </span>
-              <span>
-                Passed:{" "}
-                <strong className="text-ink-primary">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-border-hairline bg-surface-aubergine p-4 text-surface-canvas">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-accent-mauve">
+                  Pass Rate
+                </p>
+                <p className="mt-1 font-display text-2xl font-medium text-accent-saffron">
+                  {latest.passRate}%
+                </p>
+              </div>
+              <div className="rounded-xl border border-border-hairline bg-surface-canvas p-4">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
+                  Verified Cases
+                </p>
+                <p className="mt-1 font-display text-2xl font-medium text-ink-primary">
                   {latest.passedCases}/{latest.totalCases}
-                </strong>
-              </span>
-              <span>
-                Avg latency: <strong className="text-ink-primary">{latest.avgLatencyMs}ms</strong>
-              </span>
+                </p>
+              </div>
+              <div className="rounded-xl border border-border-hairline bg-surface-canvas p-4">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
+                  Avg Latency
+                </p>
+                <p className="mt-1 font-display text-2xl font-medium text-ink-primary">
+                  {latest.avgLatencyMs}ms
+                </p>
+              </div>
             </div>
 
             <div className="divide-y divide-border-hairline rounded-xl border border-border-hairline">
               {latest.results.map((r) => (
                 <div key={r.id} className="flex items-start gap-3 p-3.5 text-xs">
                   {r.passed ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-diet-veg" />
                   ) : (
-                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-safety-block" />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
@@ -172,7 +184,7 @@ export function ReliabilityDashboardClient() {
                       <strong>Actual:</strong> {r.actualSummary}
                     </p>
                     {r.failureExplanation ? (
-                      <p className="mt-1 text-red-700">{r.failureExplanation}</p>
+                      <p className="mt-1 text-safety-block">{r.failureExplanation}</p>
                     ) : null}
                   </div>
                 </div>

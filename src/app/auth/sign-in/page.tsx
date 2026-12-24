@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Sprout } from "lucide-react";
 import { AuthForm } from "@/components/auth/auth-form";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { sanitizeReturnTo } from "@/lib/security/redirect";
 import { getCurrentUser } from "@/server/auth/session";
 
@@ -37,35 +31,64 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-12 sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-20">
-      <div className="space-y-5 lg:col-span-6">
-        <p className="inline-flex items-center gap-2 rounded-full border border-border-hairline bg-surface-subtle px-3.5 py-1 text-xs font-medium tracking-wide text-ink-secondary">
-          <ShieldCheck className="h-3.5 w-3.5 text-accent-primary" aria-hidden="true" />
-          <span>Secure local session</span>
-        </p>
-        <h1 className="font-display text-4xl font-medium leading-[1.1] tracking-[-0.03em] text-ink-primary sm:text-5xl">
-          Welcome back to the table.
-        </h1>
-        <p className="max-w-md text-base leading-relaxed text-ink-secondary">
-          Sign in to access your saved dietary profile, allergen exclusions,
-          cart previews, and order history across six Indian cities.
+    <div className="grid min-h-[calc(100vh-4.5rem)] lg:grid-cols-12">
+      {/* Editorial Forest-Green Photo Split */}
+      <div className="blueprint-surface-dark relative hidden flex-col justify-between overflow-hidden bg-surface-aubergine p-12 text-white lg:col-span-6 lg:flex">
+        <Image
+          src="/images/restaurants/sattvic-bistro-indiranagar.jpg"
+          alt="Sattvic Bistro sunlit South Indian table spread"
+          fill
+          sizes="50vw"
+          className="object-cover opacity-30"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-surface-aubergine via-surface-aubergine/75 to-surface-aubergine/55"
+        />
+        <div className="relative z-10 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-saffron">
+          <Sprout className="h-4 w-4 text-accent-coral" aria-hidden="true" />
+          <span>Twiggy Genie · Local-First Security</span>
+        </div>
+        <div className="relative z-10 max-w-md space-y-4">
+          <h1 className="font-display text-5xl font-medium leading-[1.06] tracking-[-0.03em] text-white">
+            Welcome back to the table.
+          </h1>
+          <p className="text-sm leading-relaxed text-ink-inverse-muted">
+            Sign in to access your saved dietary hierarchy, allergen exclusions,
+            cart previews, and verified order history across six Indian cities.
+          </p>
+        </div>
+        <p className="relative z-10 font-mono text-[11px] text-ink-inverse-muted/80">
+          SHA-256 hashed sessions · HttpOnly cookies · Zero third-party tracking
         </p>
       </div>
 
-      <div className="lg:col-span-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sign in</CardTitle>
-            <CardDescription>
-              Sessions are stored as SHA-256 hashes in SQLite with HttpOnly
-              cookies.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+      {/* Form Column */}
+      <div className="flex items-center justify-center bg-surface-canvas px-4 py-12 sm:px-8 lg:col-span-6">
+        <div className="w-full max-w-md space-y-6">
+          <div className="space-y-2 lg:hidden">
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-accent-terracotta">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Secure local session
+            </p>
+            <h1 className="font-display text-4xl font-medium tracking-[-0.03em] text-ink-primary">
+              Welcome back.
+            </h1>
+          </div>
+
+          <div className="rounded-3xl border border-border-hairline bg-surface-card p-6 shadow-[0_1px_2px_rgba(26,24,21,0.04),0_16px_40px_-20px_rgba(18,44,34,0.14)] sm:p-8">
+            <div className="mb-6 space-y-1">
+              <h2 className="font-display text-2xl font-medium text-ink-primary">
+                Sign in
+              </h2>
+              <p className="text-xs text-ink-secondary">
+                Continue with your local Twiggy Genie account.
+              </p>
+            </div>
             <AuthForm mode="sign-in" returnTo={sanitized} />
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

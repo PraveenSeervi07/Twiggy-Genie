@@ -48,7 +48,7 @@ export function MobileNav({ links, user = null, signOutSlot }: MobileNavProps) {
   const avatarInitial = displayName ? displayName.charAt(0).toUpperCase() : "?";
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         ref={toggleRef}
         type="button"
@@ -56,7 +56,7 @@ export function MobileNav({ links, user = null, signOutSlot }: MobileNavProps) {
         aria-controls={drawerId}
         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border-hairline bg-surface-card text-ink-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border-strong bg-surface-card text-ink-primary transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral"
       >
         {open ? (
           <X className="h-5 w-5" aria-hidden="true" />

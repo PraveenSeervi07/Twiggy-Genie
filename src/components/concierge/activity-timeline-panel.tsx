@@ -13,7 +13,7 @@ interface TimelineEvent {
   createdAt: string;
 }
 
-export function ActivityTimelinePanel() {
+export function ActivityTimelinePanel({ refreshKey = 0 }: { refreshKey?: number }) {
   const [events, setEvents] = useState<TimelineEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,23 +35,27 @@ export function ActivityTimelinePanel() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, refreshKey]);
 
   return (
     <section
       aria-label="Agent Activity Timeline"
-      className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm"
+      className="rounded-2xl border border-border-hairline bg-surface-card p-5 shadow-[0_1px_2px_rgba(26,24,21,0.04),0_10px_28px_-16px_rgba(18,44,34,0.12)]"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-amber-700" />
-          <h3 className="text-sm font-semibold text-stone-900">Agent Activity Timeline</h3>
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-sage text-surface-forest">
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          <h3 className="font-display text-base font-medium text-ink-primary">
+            Agent Activity Timeline
+          </h3>
         </div>
         <button
           type="button"
           onClick={() => void load()}
           aria-label="Refresh timeline"
-          className="inline-flex items-center gap-1 rounded-md border border-stone-200 px-2 py-1 text-xs text-stone-700 hover:bg-stone-50"
+          className="inline-flex items-center gap-1 rounded-full border border-border-hairline bg-surface-canvas px-2.5 py-1 font-mono text-[11px] text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary"
         >
           <RefreshCw className="h-3 w-3" />
           Refresh
@@ -59,15 +63,15 @@ export function ActivityTimelinePanel() {
       </div>
 
       {error ? (
-        <p role="alert" className="mt-2 rounded bg-red-50 px-2.5 py-1.5 text-xs text-red-700">
+        <p role="alert" className="mt-2 rounded-lg border border-safety-block/30 bg-safety-block-bg px-2.5 py-1.5 text-xs text-safety-block">
           {error}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="mt-3 text-xs text-stone-500">Loading recent activity…</p>
+        <p className="mt-3 text-xs text-ink-secondary">Loading recent activity…</p>
       ) : events.length === 0 ? (
-        <p className="mt-3 text-xs text-stone-500">
+        <p className="mt-3 text-xs text-ink-secondary">
           No agent activity recorded yet. Start a conversation to see plan and tool events.
         </p>
       ) : (
@@ -77,24 +81,24 @@ export function ActivityTimelinePanel() {
             return (
               <li
                 key={ev.id}
-                className="flex items-start gap-2 rounded-md border border-stone-100 bg-stone-50 px-2.5 py-2 text-xs"
+                className="flex items-start gap-2 rounded-xl border border-border-hairline bg-surface-canvas px-3 py-2 text-xs"
               >
                 {isOk ? (
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-diet-veg" />
                 ) : (
-                  <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-700" />
+                  <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-safety-block" />
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-stone-900">{ev.title}</span>
-                    <time className="shrink-0 text-[10px] text-stone-500">
+                    <span className="font-medium text-ink-primary">{ev.title}</span>
+                    <time className="shrink-0 font-mono text-[10px] text-ink-secondary">
                       {new Date(ev.createdAt).toLocaleTimeString([], {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
                     </time>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-stone-600">{ev.description}</p>
+                  <p className="mt-0.5 text-[11px] text-ink-secondary">{ev.description}</p>
                 </div>
               </li>
             );

@@ -1,210 +1,624 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
+  Compass,
   Egg,
   Flame,
+  Layers,
   Leaf,
   Lock,
+  Scale,
   ShieldCheck,
+  Sparkles,
   Sprout,
+  Star,
   TerminalSquare,
+  Wallet,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Culinary3DShowcase,
+  type ShowcaseSlide,
+} from "@/components/home/culinary-3d-showcase";
+import {
+  CityAccordion,
+  type CityAccordionItem,
+} from "@/components/home/city-accordion";
+import { FlavorSpin } from "@/components/effects/flavor-spin";
+import { SpiralGallery } from "@/components/effects/spiral-gallery";
+import {
+  CITY_LABELS,
+  DIETARY_LABELS,
+  formatInr,
+  type AllergenConfidence,
+  type City,
+  type DietaryType,
+} from "@/lib/domain/catalog";
+import { prisma } from "@/server/db";
+import { computeFoodTransparencyScore } from "@/server/services/food-transparency";
+import { DETERMINISTIC_EVAL_CASES } from "@/server/services/eval-service";
+
+export const dynamic = "force-dynamic";
 
 const MANDATORY_CITIES = [
-  "Bengaluru",
-  "Mumbai",
-  "Delhi",
-  "Hyderabad",
-  "Chennai",
-  "Pune",
+  { name: "Bengaluru", slug: "bengaluru" },
+  { name: "Mumbai", slug: "mumbai" },
+  { name: "Delhi", slug: "delhi" },
+  { name: "Hyderabad", slug: "hyderabad" },
+  { name: "Chennai", slug: "chennai" },
+  { name: "Pune", slug: "pune" },
 ] as const;
 
 const DIETARY_SEALS = [
   {
+    index: "01",
     label: "Jain",
-    note: "Strict plant-based, no root vegetables",
-    colorClass: "text-diet-jain border-diet-jain/30 bg-diet-jain/5",
-    labelClass: "text-diet-jain",
+    note: "Strict plant-based kitchen metadata with zero onion or garlic.",
     Icon: Sprout,
+    accent: "text-teal-300",
   },
   {
-    label: "Veg",
-    note: "Vegetarian kitchen & ingredient metadata",
-    colorClass: "text-diet-veg border-diet-veg/30 bg-diet-veg/5",
-    labelClass: "text-diet-veg",
+    index: "02",
+    label: "Vegetarian",
+    note: "Includes Jain and vegetarian dishes; blocks egg and meat.",
     Icon: Leaf,
+    accent: "text-accent-saffron",
   },
   {
+    index: "03",
     label: "Eggetarian",
-    note: "Vegetarian plus egg-containing dishes",
-    colorClass: "text-diet-egg border-diet-egg/35 bg-diet-egg/5",
-    labelClass: "text-safety-warn",
+    note: "Allows Jain, vegetarian, and egg dishes; blocks meat and seafood.",
     Icon: Egg,
+    accent: "text-amber-300",
   },
   {
+    index: "04",
     label: "Non-veg",
-    note: "Explicitly labeled with allergen clarity",
-    colorClass: "text-diet-nonveg border-diet-nonveg/30 bg-diet-nonveg/5",
-    labelClass: "text-diet-nonveg",
+    note: "All dietary categories eligible with explicit allergen visibility.",
     Icon: Flame,
+    accent: "text-accent-coral",
   },
 ] as const;
 
-const SAFETY_PILLARS = [
+const CONCIERGE_CAPABILITIES = [
   {
-    icon: ShieldCheck,
-    title: "Allergen transparency",
-    body: "Declared allergens are filtered deterministically on the server; unknown allergen declarations surface explicit cautions before ordering.",
+    href: "/concierge",
+    icon: Sparkles,
+    eyebrow: "Agentic Planning",
+    title: "Concierge Studio & DAG Planner",
+    body: "Decomposes multi-constraint requests into validated DAG steps, streams live progress, and halts safely before order placement.",
   },
   {
+    href: "/compare",
+    icon: Scale,
+    eyebrow: "Side-by-Side",
+    title: "Dish Comparison",
+    body: "Compare 2–3 dishes on integer-paise price, prep time, dietary fit, and Smart Meal Match score—where safety always overrides rank.",
+  },
+  {
+    href: "/optimizer",
+    icon: Wallet,
+    eyebrow: "Exact INR Math",
+    title: "Budget Optimizer",
+    body: "Assembles complete single-restaurant meal combos strictly inside your INR ceiling with transparent GST and fee breakdowns.",
+  },
+  {
+    href: "/reliability",
+    icon: Layers,
+    eyebrow: `${DETERMINISTIC_EVAL_CASES.length} Eval Intents`,
+    title: "Deterministic Reliability",
+    body: "Run reproducible compliance evaluations covering all six cities, dietary hierarchies, allergens, prompt injection, and MCP auth.",
+  },
+  {
+    href: "/cart",
     icon: Lock,
-    title: "Explicit confirmation & >₹2,000 step-up",
-    body: "Every order requires a single-use, expiring confirmation ID bound to the cart snapshot. Totals strictly above ₹2,000 require step-up verification.",
+    eyebrow: "Human-Only Gate",
+    title: "Single-Use Confirmation",
+    body: "Every order binds a short-lived confirmation ID to the cart snapshot. Totals above ₹2,000 require explicit step-up verification.",
   },
   {
+    href: "/developers",
     icon: TerminalSquare,
-    title: "Authenticated Streamable HTTP MCP",
-    body: "The same domain services power the web UI, conversational concierge, and an 8-tool MCP server secured by hashed personal Bearer tokens.",
+    eyebrow: "Streamable HTTP",
+    title: "Remote MCP Server",
+    body: "Connect external agents to /api/mcp using hashed Bearer tokens over the same 8 server-enforced domain tools.",
   },
 ] as const;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const featuredSlugs = [
+    "sattvic-bistro-indiranagar",
+    "bandra-coastal-table",
+    "hauz-khas-green-table",
+    "deccan-dastarkhwan-jubilee",
+  ] as const;
+
+  const gradients = [
+    "from-[#211321] via-[#341A2C] to-[#512329]",
+    "from-[#211321] via-[#2C182A] to-[#63291E]",
+    "from-[#1A0E1B] via-[#2E1930] to-[#4F2D3A]",
+    "from-[#211321] via-[#3A1B27] to-[#6A351D]",
+  ] as const;
+
+  const [featuredRows, allCityRows, dishStats] = await Promise.all([
+    prisma.restaurant
+      .findMany({
+        where: { slug: { in: [...featuredSlugs] }, isOpen: true },
+        include: {
+          dishes: {
+            where: { isAvailable: true },
+            orderBy: [{ isSignature: "desc" }, { pricePaise: "asc" }],
+            take: 1,
+          },
+        },
+      })
+      .catch(() => []),
+    prisma.restaurant
+      .findMany({
+        where: { isOpen: true },
+        orderBy: [{ rating: "desc" }],
+        select: {
+          slug: true,
+          city: true,
+          name: true,
+          locality: true,
+          description: true,
+          rating: true,
+          avgPrepMinutes: true,
+          supportsJain: true,
+          imagePath: true,
+        },
+      })
+      .catch(() => []),
+    prisma.dish
+      .groupBy({
+        by: ["allergenConfidence"],
+        where: { isAvailable: true },
+        _count: { _all: true },
+      })
+      .catch(() => []),
+  ]);
+
+  const totalDishes = dishStats.reduce((sum, g) => sum + g._count._all, 0);
+  const verifiedDishes =
+    dishStats.find((g) => g.allergenConfidence === "verified")?._count._all ?? 0;
+
+  const slides: ShowcaseSlide[] = featuredSlugs
+    .map((slug, idx) => {
+      const r = featuredRows.find((item) => item.slug === slug);
+      const d = r?.dishes[0];
+      if (!r || !d) return null;
+
+      let keyIngredients: string[] = [];
+      try {
+        const parsed: unknown = JSON.parse(d.keyIngredientsJson);
+        if (Array.isArray(parsed)) {
+          keyIngredients = parsed.filter((v): v is string => typeof v === "string");
+        }
+      } catch {
+        keyIngredients = [];
+      }
+
+      const transparency = computeFoodTransparencyScore({
+        keyIngredients,
+        allergenConfidence: d.allergenConfidence as AllergenConfidence,
+        dietaryType: d.dietaryType,
+        containsOnionGarlic: d.containsOnionGarlic,
+        prepMinutes: d.prepMinutes,
+        description: d.description,
+      });
+
+      return {
+        city: CITY_LABELS[r.city as City] ?? r.city,
+        citySlug: r.city,
+        restaurantSlug: r.slug,
+        dish: d.name,
+        kitchen: `${r.name} · ${r.locality}`,
+        dietaryLabel: DIETARY_LABELS[d.dietaryType as DietaryType] ?? d.dietaryType,
+        priceInr: formatInr(d.pricePaise),
+        matchScore: Math.min(99, Math.round(r.rating * 20)),
+        transparencyScore: transparency.score,
+        allergenNote: `Allergen data: ${d.allergenConfidence}`,
+        imagePath: r.imagePath,
+        accentGradient: gradients[idx] ?? gradients[0],
+      };
+    })
+    .filter((s): s is NonNullable<typeof s> => s !== null);
+
+  const cityAccordionItems: CityAccordionItem[] = MANDATORY_CITIES.map((c) => {
+    const matches = allCityRows.filter((r) => r.city === c.slug);
+    const preferred = matches.find((r) => r.imagePath) ?? matches[0];
+    return {
+      citySlug: c.slug,
+      cityLabel: c.name,
+      restaurantName: preferred?.name ?? `${c.name} Kitchens`,
+      locality: preferred?.locality ?? c.name,
+      restaurantCount: matches.length,
+      imagePath: preferred?.imagePath ?? null,
+    };
+  });
+
+  const photoKitchens = allCityRows.filter((r) => r.imagePath !== null);
+  const spotlightLead =
+    photoKitchens.find((r) => r.slug === "mylapore-annam-house") ??
+    photoKitchens[0] ??
+    null;
+  const spotlightSide = photoKitchens
+    .filter((r) => r.slug !== spotlightLead?.slug)
+    .slice(0, 2);
+
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-      <section className="max-w-3xl space-y-7">
-        <p className="inline-flex items-center gap-2 rounded-full border border-border-hairline bg-surface-subtle px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-wider text-accent-primary">
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-accent-warm"
-          />
-          Phase 1 Baseline · India AI Open
-        </p>
+    <div className="w-full">
+      {/* CHAPTER 01 — Expressive Midnight Aubergine + Butter Cream Editorial Hero */}
+      <section className="editorial-grid-bg relative overflow-x-clip border-b border-border-hairline bg-surface-canvas">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:py-24">
+          <div className="space-y-7 lg:col-span-7">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-accent-coral/35 bg-surface-card px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-accent-coral shadow-xs">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-accent-saffron ring-2 ring-accent-coral"
+              />
+              <span>Personal Food Intelligence · India AI Open</span>
+            </div>
 
-        <h1 className="font-display text-4xl font-medium leading-[1.08] tracking-[-0.03em] text-ink-primary sm:text-5xl lg:text-6xl">
-          An editorial culinary concierge built on server-enforced safety.
-        </h1>
+            <h1 className="animate-letter-portal font-display text-5xl font-medium leading-[1.01] tracking-[-0.035em] text-ink-primary sm:text-6xl lg:text-[4.65rem]">
+              Food discovery with{" "}
+              <em className="font-display font-normal italic text-accent-coral">
+                editorial soul
+              </em>{" "}
+              &amp; verified safety.
+            </h1>
 
-        <p className="max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
-          Twiggy Genie pairs calm, food-first discovery with a grounded,
-          tool-calling AI concierge across six Indian cities—so every meal
-          order is verified for dietary and allergen rules and confirmed
-          explicitly before placement.
-        </p>
+            <p className="max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+              Twiggy Genie pairs vibrant culinary exploration across six Indian
+              cities with a deterministic AI Concierge Studio—enforcing your
+              dietary hierarchy, allergen exclusions, and confirmation gates on
+              every single meal.
+            </p>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <Link
-            href="/auth/sign-up"
-            className={buttonVariants({ variant: "primary", size: "lg" })}
-          >
-            Create account
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/auth/sign-in"
-            className={buttonVariants({ variant: "secondary", size: "lg" })}
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/discover"
-            className={buttonVariants({ variant: "ghost", size: "lg" })}
-          >
-            Explore roadmap preview
-          </Link>
-        </div>
-
-        <div className="pt-2">
-          <p className="mb-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-secondary">
-            Planned coverage · Six mandatory cities
-          </p>
-          <ul className="flex flex-wrap gap-2" aria-label="Supported cities">
-            {MANDATORY_CITIES.map((city) => (
-              <li
-                key={city}
-                className="rounded-full border border-border-hairline bg-surface-card px-3 py-1 text-xs font-medium text-ink-primary"
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/discover"
+                className={buttonVariants({ variant: "primary", size: "lg" })}
               >
-                {city}
-              </li>
-            ))}
-          </ul>
+                Discover Food
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/concierge"
+                className={buttonVariants({ variant: "warm", size: "lg" })}
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                Meet AI Concierge
+              </Link>
+            </div>
+
+            {/* Live Grounded Telemetry Strip */}
+            <dl className="grid max-w-xl grid-cols-2 gap-6 border-t border-border-hairline pt-6 sm:grid-cols-4">
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary">
+                  Cities
+                </dt>
+                <dd className="mt-1 font-display text-2xl font-medium text-ink-primary">
+                  {MANDATORY_CITIES.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary">
+                  Open Kitchens
+                </dt>
+                <dd className="mt-1 font-display text-2xl font-medium text-ink-primary">
+                  {allCityRows.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary">
+                  Verified Dishes
+                </dt>
+                <dd className="mt-1 font-display text-2xl font-medium text-ink-primary">
+                  {verifiedDishes}
+                  <span className="font-mono text-xs text-ink-secondary">
+                    /{totalDishes}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary">
+                  Eval Cases
+                </dt>
+                <dd className="mt-1 font-display text-2xl font-medium text-accent-coral">
+                  {DETERMINISTIC_EVAL_CASES.length}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="lg:col-span-5">
+            <Culinary3DShowcase slides={slides} />
+          </div>
         </div>
       </section>
 
-      <section
-        aria-labelledby="safety-architecture-heading"
-        className="mt-16 border-t border-border-hairline pt-12"
-      >
-        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-accent-warm">
-              Safety & Architecture Strip
-            </p>
-            <h2
-              id="safety-architecture-heading"
-              className="mt-1 font-display text-2xl font-medium tracking-[-0.02em] text-ink-primary sm:text-3xl"
+      {/* CHAPTER 02 — Six-City Image Accordion */}
+      <section className="border-b border-border-hairline bg-surface-subtle">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="space-y-2">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">
+                01 · Regional Atlas
+              </p>
+              <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-ink-primary sm:text-4xl">
+                Six Indian cities, one unified safety standard
+              </h2>
+            </div>
+            <Link
+              href="/discover"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-surface-aubergine hover:text-accent-coral"
             >
-              Zero unconfirmed orders. Zero silent violations.
-            </h2>
+              View full directory
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
-          <p className="font-mono text-xs text-ink-secondary">
-            Phase 1–8 vertical MVP build
-          </p>
+          <CityAccordion items={cityAccordionItems} />
         </div>
+      </section>
 
-        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {DIETARY_SEALS.map(({ label, note, colorClass, labelClass, Icon }) => (
-            <div
-              key={label}
-              className={`flex items-start gap-3 rounded-xl border px-4 py-3.5 ${colorClass}`}
-            >
-              <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <div className="space-y-0.5">
-                <p
-                  className={`font-mono text-xs font-semibold uppercase tracking-wider ${labelClass}`}
-                >
-                  {label}
+      {/* CHAPTER 03 — Midnight Aubergine Flavor Spin + Dietary Seals */}
+      <section className="blueprint-surface-dark border-b border-[#382138] bg-surface-aubergine text-ink-inverse">
+        <div className="mx-auto w-full max-w-7xl space-y-16 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+          <FlavorSpin />
+
+          <div className="border-t border-white/15 pt-12">
+            <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent-saffron">
+                  02 · Deterministic Guardrails
                 </p>
-                <p className="text-xs leading-snug text-ink-secondary">{note}</p>
+                <h2 className="mt-1 font-display text-3xl font-medium text-white sm:text-4xl">
+                  Dietary boundaries enforced on every request
+                </h2>
+              </div>
+              <Link
+                href="/preferences"
+                className={buttonVariants({ variant: "saffron", size: "sm" })}
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Configure Safety Profile
+              </Link>
+            </div>
+
+            <div className="grid gap-px overflow-hidden rounded-3xl border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
+              {DIETARY_SEALS.map(({ index, label, note, Icon, accent }) => (
+                <div
+                  key={label}
+                  className="flex flex-col justify-between gap-6 bg-surface-aubergine p-6 sm:p-7"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-accent-mauve">
+                      {index}
+                    </span>
+                    <Icon className={`h-5 w-5 ${accent}`} aria-hidden="true" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="font-display text-2xl font-medium text-white">
+                      {label}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-ink-inverse-muted">
+                      {note}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CHAPTER 04 — Spiral Gallery + Magazine Spotlight */}
+      {spotlightLead ? (
+        <section className="bg-surface-canvas">
+          <div className="mx-auto w-full max-w-7xl space-y-14 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+            <div>
+              <div className="mb-8 flex flex-col gap-3 border-b border-border-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">
+                    03 · Curated Spiral Gallery
+                  </p>
+                  <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-ink-primary sm:text-4xl">
+                    Photographed kitchens across India
+                  </h2>
+                </div>
+                <p className="max-w-sm text-sm text-ink-secondary">
+                  Hover or scroll to explore live kitchens with ingredient
+                  blueprints and data-freshness indicators.
+                </p>
+              </div>
+              <SpiralGallery items={photoKitchens.slice(0, 8)} />
+            </div>
+
+            <div className="grid gap-8 lg:grid-cols-12">
+              <Link
+                href={`/restaurants/${spotlightLead.slug}`}
+                data-cursor="restaurant"
+                className="group flex flex-col overflow-hidden rounded-3xl border border-border-hairline bg-surface-card transition-shadow duration-300 hover:border-accent-coral hover:shadow-[0_24px_54px_-24px_rgba(33,19,33,0.3)] lg:col-span-7"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
+                  {spotlightLead.imagePath ? (
+                    <Image
+                      src={spotlightLead.imagePath}
+                      alt={`${spotlightLead.name} in ${spotlightLead.locality}`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  ) : null}
+                  <span className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-surface-aubergine/90 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-accent-saffron">
+                    <Compass className="h-3 w-3 text-accent-coral" aria-hidden="true" />
+                    {CITY_LABELS[spotlightLead.city as City] ?? spotlightLead.city}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col justify-between gap-4 p-6 sm:p-8">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-ink-secondary">
+                      <span className="font-mono uppercase tracking-wider">
+                        {spotlightLead.locality}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono font-medium text-ink-primary">
+                        <Star
+                          className="h-3.5 w-3.5 fill-accent-saffron text-accent-saffron"
+                          aria-hidden="true"
+                        />
+                        {spotlightLead.rating.toFixed(1)}
+                      </span>
+                      {spotlightLead.supportsJain ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-diet-jain/10 px-2.5 py-0.5 text-[11px] font-medium text-diet-jain">
+                          <Sprout className="h-3 w-3" aria-hidden="true" />
+                          Jain friendly
+                        </span>
+                      ) : null}
+                    </div>
+                    <h3 className="font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary group-hover:text-accent-coral">
+                      {spotlightLead.name}
+                    </h3>
+                    <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
+                      {spotlightLead.description}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent-coral">
+                    Inspect menu &amp; exploded dish view
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+
+              <div className="flex flex-col gap-6 lg:col-span-5">
+                {spotlightSide.map((r) => (
+                  <Link
+                    key={r.slug}
+                    href={`/restaurants/${r.slug}`}
+                    data-cursor="restaurant"
+                    className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-border-hairline bg-surface-card transition-shadow duration-300 hover:border-accent-coral hover:shadow-[0_18px_40px_-22px_rgba(33,19,33,0.28)] sm:flex-row lg:flex-col"
+                  >
+                    <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-subtle sm:w-48 lg:aspect-[16/9] lg:w-full">
+                      {r.imagePath ? (
+                        <Image
+                          src={r.imagePath}
+                          alt={`${r.name} in ${r.locality}`}
+                          fill
+                          sizes="(max-width: 1024px) 50vw, 38vw"
+                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between gap-2 p-5">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-ink-secondary">
+                          <span className="uppercase tracking-wider">
+                            {CITY_LABELS[r.city as City] ?? r.city} · {r.locality}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-medium text-ink-primary">
+                            <Star
+                              className="h-3 w-3 fill-accent-saffron text-accent-saffron"
+                              aria-hidden="true"
+                            />
+                            {r.rating.toFixed(1)}
+                          </span>
+                        </div>
+                        <h3 className="font-display text-xl font-medium text-ink-primary group-hover:text-accent-coral">
+                          {r.name}
+                        </h3>
+                        <p className="line-clamp-2 text-xs leading-relaxed text-ink-secondary">
+                          {r.description}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-accent-coral">
+                        Open kitchen <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+        </section>
+      ) : null}
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {SAFETY_PILLARS.map(({ icon: Icon, title, body }) => (
-            <Card key={title}>
-              <CardContent className="space-y-3 p-6">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-hairline bg-surface-subtle text-accent-primary">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="font-display text-lg font-medium tracking-[-0.015em] text-ink-primary">
-                  {title}
-                </h3>
-                <p className="text-sm leading-relaxed text-ink-secondary">
-                  {body}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+      {/* CHAPTER 05 — Muted Mauve Intelligence Architecture Index */}
+      <section className="border-t border-border-hairline bg-surface-sage/75">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+          <div className="mb-10 max-w-2xl space-y-2">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">
+              04 · Intelligence Architecture
+            </p>
+            <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-ink-primary sm:text-4xl">
+              One trustworthy engine across UI, Concierge, and MCP
+            </h2>
+          </div>
+
+          <div className="divide-y divide-border-strong/70 border-y border-border-strong/70">
+            {CONCIERGE_CAPABILITIES.map(
+              ({ href, icon: Icon, eyebrow, title, body }) => (
+                <Link
+                  key={title}
+                  href={href}
+                  className="group grid items-center gap-4 py-6 transition-colors hover:bg-surface-card/70 sm:grid-cols-12 sm:px-4"
+                >
+                  <div className="flex items-center gap-3 sm:col-span-4">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface-card text-surface-aubergine transition-colors group-hover:bg-surface-aubergine group-hover:text-accent-saffron">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent-coral">
+                        {eyebrow}
+                      </p>
+                      <h3 className="font-display text-xl font-medium text-ink-primary">
+                        {title}
+                      </h3>
+                    </div>
+                  </div>
+                  <p className="text-sm leading-relaxed text-ink-secondary sm:col-span-7">
+                    {body}
+                  </p>
+                  <div className="flex sm:col-span-1 sm:justify-end">
+                    <ArrowUpRight
+                      className="h-5 w-5 text-ink-secondary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-coral"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </Link>
+              ),
+            )}
+          </div>
         </div>
       </section>
 
-      <section className="mt-12 rounded-2xl border border-border-hairline bg-surface-subtle/60 px-6 py-5 text-sm text-ink-secondary sm:flex sm:items-center sm:justify-between sm:gap-6">
-        <p>
-          <span className="font-medium text-ink-primary">Honest baseline:</span>{" "}
-          Restaurant catalogs, AI orchestration, MCP tools, and editorial
-          imagery are intentionally deferred to Phases 2–8. No placeholder
-          restaurants or synthetic reviews are shown here.
-        </p>
-        <Link
-          href="/developers"
-          className="mt-3 inline-flex min-h-10 shrink-0 items-center gap-1.5 font-medium text-accent-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:mt-0"
-        >
-          MCP & eval roadmap
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+      {/* CHAPTER 06 — Final CTA */}
+      <section className="bg-surface-canvas">
+        <div className="mx-auto w-full max-w-5xl px-4 py-16 text-center sm:px-6 lg:py-24">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">
+            Ready to Order Safely
+          </p>
+          <h2 className="mx-auto mt-3 max-w-2xl font-display text-4xl font-medium leading-[1.08] tracking-[-0.03em] text-ink-primary sm:text-5xl">
+            Let your concierge plan the meal—while you hold the final confirmation.
+          </h2>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/concierge"
+              className={buttonVariants({ variant: "primary", size: "lg" })}
+            >
+              Launch Concierge Studio
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/discover"
+              className={buttonVariants({ variant: "secondary", size: "lg" })}
+            >
+              Browse kitchens
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );
