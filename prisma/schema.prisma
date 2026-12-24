@@ -22,6 +22,7 @@ model User {
   dietaryPreference  String   @default("non_veg")
   defaultBudgetPaise Int?
   isDemoUser         Boolean  @default(false)
+  foodMemoryConsent  Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -32,6 +33,8 @@ model User {
   confirmations      OrderConfirmation[]
   orders             Order[]
   conversations      Conversation[]
+  agentTaskPlans     AgentTaskPlan[]
+  foodMemories       FoodMemoryItem[]
   auditEvents        AuditEvent[]
 }
 
@@ -266,8 +269,9 @@ model Conversation {
   title     String    @default("New Food Concierge Chat")
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   messages  Message[]
+  taskPlans AgentTaskPlan[]
 
   @@index([userId, updatedAt])
 }
@@ -350,4 +354,70 @@ model AiIdempotencyRecord {
 
   @@unique([userId, idempotencyKey])
   @@index([createdAt])
+}
+
+// --- Multi-Step Agent Planning (2 models) ---
+
+model AgentTaskPlan {
+  id                 String          @id @default(cuid())
+  userId             String
+  conversationId     String?
+  messageId          String?
+  turnIdempotencyKey String
+  goalSummary        String
+  mode               String
+  status             String
+  maxSteps           Int             @default(6)
+  currentStepIndex   Int             @default(0)
+  replanCount        Int             @default(0)
+  failureReason      String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  completedAt        DateTime?
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation       Conversation?   @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  steps              AgentTaskStep[]
+
+  @@unique([userId, turnIdempotencyKey])
+  @@index([conversationId, createdAt])
+  @@index([userId, status])
+}
+
+model AgentTaskStep {
+  id               String        @id @default(cuid())
+  planId           String
+  stepIndex        Int
+  stepKey          String
+  title            String
+  toolName         String?
+  dependsOnJson    String        @default("[]")
+  status           String
+  inputSummaryJson String?
+  resultSummary    String?
+  errorCode        String?
+  replayed         Boolean       @default(false)
+  idempotencyKey   String?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  plan             AgentTaskPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, stepIndex])
+  @@unique([planId, stepKey])
+  @@index([planId, status])
+}
+
+// --- Adaptive Food Memory (1 model) ---
+
+model FoodMemoryItem {
+  id        String   @id @default(cuid())
+  userId    String
+  category  String   // cuisine | category | dish | budget | note
+  value     String
+  source    String   @default("learned") // explicit | learned
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category, value])
+  @@index([userId, category])
 }

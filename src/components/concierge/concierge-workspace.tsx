@@ -21,6 +21,8 @@ import type {
   ConversationSummaryDto,
 } from "@/server/services/conversation-service";
 import { ConciergeCardView } from "./concierge-cards";
+import { FoodMemoryPanel } from "./food-memory-panel";
+import { ActivityTimelinePanel } from "./activity-timeline-panel";
 
 const QUICK_PROMPTS = [
   "Find me a Jain dinner under ₹450 in Bengaluru without peanuts",
@@ -508,6 +510,11 @@ export function ConciergeWorkspace({
             </Button>
           </form>
         </Card>
+
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <FoodMemoryPanel />
+          <ActivityTimelinePanel />
+        </div>
       </div>
     </div>
   );

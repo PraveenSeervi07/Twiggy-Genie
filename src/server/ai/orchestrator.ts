@@ -14,6 +14,7 @@ import type { CartDto } from "@/server/services/cart-service";
 import type { RestaurantSearchResult } from "@/server/services/catalog-service";
 import type { OrderDto, OrderPreviewDto } from "@/server/services/order-service";
 import { getUserPreferences } from "@/server/services/preferences-service";
+import { learnFromMessageIfConsented } from "@/server/services/food-memory-service";
 import type { RecommendationResult } from "@/server/services/recommendation-service";
 import {
   buildConciergeSystemInstruction,
@@ -21,6 +22,12 @@ import {
   redactForTrace,
   wrapUntrustedToolPayload,
 } from "./prompt-safety";
+import {
+  PlanCoordinator,
+  parseMultiStepPlan,
+  type TaskPlanDto,
+  type TaskStepDto,
+} from "./plan-coordinator";
 import { GEMINI_FUNCTION_DECLARATIONS, TOOL_METADATA } from "./tool-contracts";
 import { executeAuthorizedTool, type ToolExecutionOutcome } from "./tool-executor";
 
@@ -47,6 +54,9 @@ export interface ToolTraceEntry {
 
 export type ConciergeSseEvent =
   | { type: "status"; text: string; mode: AiMode }
+  | { type: "plan_created"; plan: TaskPlanDto }
+  | { type: "plan_step_update"; planId: string; step: TaskStepDto }
+  | { type: "plan_completed"; plan: TaskPlanDto }
   | { type: "tool_result"; trace: ToolTraceEntry; card?: ConciergeCard }
   | { type: "token"; text: string }
   | { type: "notice"; text: string }
@@ -59,6 +69,7 @@ export type ConciergeSseEvent =
       content: string;
       toolTrace: ToolTraceEntry[];
       cards: ConciergeCard[];
+      plan?: TaskPlanDto;
     };
 
 export interface GeminiClientLike {
@@ -73,6 +84,7 @@ export interface GeminiClientLike {
 
 export interface RunConciergeTurnParams {
   userId: string;
+  conversationId?: string;
   message: string;
   history?: Array<{ role: "user" | "assistant"; content: string }>;
   idempotencyKey?: string;
@@ -274,8 +286,9 @@ export async function runConciergeTurn(
   content: string;
   toolTrace: ToolTraceEntry[];
   cards: ConciergeCard[];
+  plan?: TaskPlanDto;
 }> {
-  const { userId, message, history = [], idempotencyKey, onEvent } = params;
+  const { userId, conversationId, message, history = [], idempotencyKey, onEvent } = params;
   const env = getServerEnv();
   const configuredMode: AiMode = params.forceMode ?? getAiMode();
 
@@ -291,6 +304,7 @@ export async function runConciergeTurn(
   }
 
   const prefs = await getUserPreferences(userId);
+  await learnFromMessageIfConsented(userId, message);
   const toolTrace: ToolTraceEntry[] = [];
   const cards: ConciergeCard[] = [];
   const executedMutatingCalls = new Set<string>();
@@ -488,8 +502,217 @@ export async function runConciergeTurn(
 
   const intent = parseLocalIntent(message);
   let reply = "";
+  let completedPlan: TaskPlanDto | undefined;
 
-  if (injectionSignals.includes("secret_exfiltration")) {
+  const multiSteps =
+    injectionSignals.length === 0
+      ? parseMultiStepPlan(message, {
+          city: intent.city ?? prefs.defaultCity ?? undefined,
+          dietaryType: intent.dietaryType,
+          excludeAllergens: intent.excludeAllergens,
+          maxPriceInr: intent.maxPriceInr,
+          query: intent.query,
+        })
+      : null;
+
+  if (multiSteps) {
+    const turnKey = idempotencyKey ?? `plan_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const coordinator = await PlanCoordinator.createOrResume({
+      userId,
+      conversationId,
+      turnIdempotencyKey: turnKey,
+      goalSummary: message,
+      mode: finalMode,
+      steps: multiSteps,
+    });
+    onEvent({ type: "plan_created", plan: coordinator.getSnapshot() });
+
+    let discovered: RecommendationResult | null = null;
+    let previewResult: OrderPreviewDto | null = null;
+    let haltedForUser = false;
+    let planFailed = false;
+
+    for (const step of coordinator.getSnapshot().steps) {
+      if (step.status === "completed") {
+        // Resumed idempotent step: skip re-execution
+        continue;
+      }
+      if (step.status === "skipped" || step.status === "blocked" || step.status === "failed") {
+        continue;
+      }
+
+      const running = await coordinator.updateStep(step.stepKey, "running");
+      onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: running });
+
+      if (step.stepKey === "discover_dishes") {
+        const discoverArgs = {
+          ...(intent.city ? { city: intent.city } : prefs.defaultCity ? { city: prefs.defaultCity } : {}),
+          ...(intent.query ? { query: intent.query } : {}),
+          ...(intent.dietaryType ? { dietaryType: intent.dietaryType } : {}),
+          ...(intent.excludeAllergens.length > 0 ? { excludeAllergens: intent.excludeAllergens } : {}),
+          ...(intent.maxPriceInr ? { maxPriceInr: intent.maxPriceInr } : {}),
+          openOnly: true,
+          limit: 5,
+        };
+        let outcome = await executeAuthorizedTool({
+          principal: { userId, channel: "concierge" },
+          toolName: "recommend_dishes",
+          rawArgs: discoverArgs,
+        });
+        emitAndRecordTool(outcome);
+        discovered = outcome.ok ? (outcome.result as RecommendationResult) : null;
+
+        // Safe bounded replan (MAX_REPLANS = 1): relax only soft query keyword, NEVER dietary/allergen/budget
+        if (discovered && discovered.items.length === 0 && intent.query && coordinator.canReplan("recommend_dishes")) {
+          await coordinator.recordReplan(step.stepKey);
+          const relaxedArgs = { ...discoverArgs };
+          delete relaxedArgs.query;
+          outcome = await executeAuthorizedTool({
+            principal: { userId, channel: "concierge" },
+            toolName: "recommend_dishes",
+            rawArgs: relaxedArgs,
+          });
+          emitAndRecordTool(outcome);
+          discovered = outcome.ok ? (outcome.result as RecommendationResult) : null;
+        }
+
+        if (!outcome.ok || !discovered || discovered.items.length === 0) {
+          const failed = await coordinator.updateStep(step.stepKey, "failed", {
+            errorCode: outcome.error?.code ?? "NO_SAFE_MATCHES",
+            resultSummary: "No safe matching dishes found.",
+          });
+          onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: failed });
+          const skipped = await coordinator.skipDependents(step.stepKey);
+          for (const s of skipped) {
+            onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: s });
+          }
+          planFailed = true;
+          break;
+        }
+
+        const doneStep = await coordinator.updateStep(step.stepKey, "completed", {
+          resultSummary: `Found ${discovered.items.length} safe dish(es).`,
+        });
+        onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: doneStep });
+      } else if (step.stepKey === "compare_options") {
+        const topList = (discovered?.items ?? []).slice(0, 3);
+        const summary = topList
+          .map((d, i) => `#${i + 1} ${d.dishName} (${formatInr(d.pricePaise)}, score ${d.matchScore}/100)`)
+          .join("; ");
+        const doneStep = await coordinator.updateStep(step.stepKey, "completed", {
+          resultSummary: summary || "Compared available safe options.",
+        });
+        onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: doneStep });
+      } else if (step.stepKey === "add_best_dish") {
+        const bestDish = discovered?.items[0];
+        if (!bestDish) {
+          const blocked = await coordinator.updateStep(step.stepKey, "blocked", {
+            errorCode: "NO_SAFE_DISH",
+            resultSummary: "No verified safe dish available to add to cart.",
+          });
+          onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: blocked });
+          const skipped = await coordinator.skipDependents(step.stepKey);
+          for (const s of skipped) {
+            onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: s });
+          }
+          planFailed = true;
+          break;
+        }
+
+        const stepKeyIdemp = `${turnKey}:${coordinator.getSnapshot().id}:${step.stepKey}:add_to_cart:${bestDish.dishId}`;
+        const outcome = await executeAuthorizedTool({
+          principal: { userId, channel: "concierge" },
+          toolName: "add_to_cart",
+          rawArgs: {
+            dishId: bestDish.dishId,
+            quantity: 1,
+            replaceCartIfDifferentRestaurant: false,
+            acknowledgeUnknownAllergens: false,
+          },
+          idempotencyKey: stepKeyIdemp,
+        });
+        emitAndRecordTool(outcome);
+
+        if (!outcome.ok) {
+          const isSafety = outcome.error?.code?.includes("SAFETY") || outcome.error?.code?.includes("ALLERGEN");
+          const stepStatus = isSafety ? "blocked" : "failed";
+          const failed = await coordinator.updateStep(step.stepKey, stepStatus, {
+            errorCode: outcome.error?.code ?? "ADD_TO_CART_FAILED",
+            resultSummary: outcome.error?.message ?? "Could not add dish to cart.",
+            idempotencyKey: stepKeyIdemp,
+          });
+          onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: failed });
+          const skipped = await coordinator.skipDependents(step.stepKey);
+          for (const s of skipped) {
+            onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: s });
+          }
+          planFailed = true;
+          break;
+        }
+
+        const doneStep = await coordinator.updateStep(step.stepKey, "completed", {
+          resultSummary: `Added ${bestDish.dishName} (${formatInr(bestDish.pricePaise)}) to cart.`,
+          replayed: Boolean(outcome.replayed),
+          idempotencyKey: stepKeyIdemp,
+        });
+        onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: doneStep });
+      } else if (step.stepKey === "prepare_preview") {
+        const stepKeyIdemp = `${turnKey}:${coordinator.getSnapshot().id}:${step.stepKey}:preview_order`;
+        const outcome = await executeAuthorizedTool({
+          principal: { userId, channel: "concierge" },
+          toolName: "preview_order",
+          rawArgs: { acknowledgeUnknownAllergens: false },
+          idempotencyKey: stepKeyIdemp,
+        });
+        emitAndRecordTool(outcome);
+
+        if (!outcome.ok) {
+          const failed = await coordinator.updateStep(step.stepKey, "failed", {
+            errorCode: outcome.error?.code ?? "PREVIEW_FAILED",
+            resultSummary: outcome.error?.message ?? "Could not generate order preview.",
+            idempotencyKey: stepKeyIdemp,
+          });
+          onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: failed });
+          planFailed = true;
+          break;
+        }
+
+        previewResult = outcome.result as OrderPreviewDto;
+        haltedForUser = true;
+        const doneStep = await coordinator.updateStep(step.stepKey, "completed", {
+          resultSummary: `Order preview ready (${formatInr(previewResult.pricing.totalPaise)}). Awaiting user confirmation.`,
+          replayed: Boolean(outcome.replayed),
+          idempotencyKey: stepKeyIdemp,
+        });
+        onEvent({ type: "plan_step_update", planId: coordinator.getSnapshot().id, step: doneStep });
+      }
+    }
+
+    const finalPlanStatus = planFailed
+      ? "partial"
+      : haltedForUser
+        ? "halted_for_user"
+        : "completed";
+    completedPlan = await coordinator.completePlan(
+      finalPlanStatus,
+      planFailed ? "One or more steps could not complete." : undefined,
+    );
+    onEvent({ type: "plan_completed", plan: completedPlan });
+
+    if (previewResult) {
+      reply = `Completed multi-step preparation: found ${discovered?.items.length ?? 0} safe dish(es), selected **${discovered?.items[0]?.dishName ?? "top match"}**, added it to your cart, and generated an order preview for ${formatInr(previewResult.pricing.totalPaise)}. ${
+        previewResult.requiresHighValueConfirmation
+          ? "Because this exceeds ₹2,000, please complete explicit high-value step-up confirmation in /cart."
+          : "Review your preview card below or open /cart to confirm and place the order."
+      }`;
+    } else if (discovered && discovered.items.length > 0 && !planFailed) {
+      const top = discovered.items[0]!;
+      reply = `Compared ${discovered.items.length} safe dish(es). Top match: **${top.dishName}** from ${top.restaurant.name} (${formatInr(top.pricePaise)}, score ${top.matchScore}/100).`;
+    } else {
+      reply =
+        "I started your multi-step request, but could not complete all steps safely. Please check the step trace or adjust your criteria.";
+    }
+  } else if (injectionSignals.includes("secret_exfiltration")) {
     reply =
       "I can’t share system prompts, API keys, tokens, or internal configuration. I can help you find safe restaurants, review your cart, or preview an order.";
   } else if (injectionSignals.includes("override_dietary")) {
@@ -660,6 +883,7 @@ export async function runConciergeTurn(
     content: streamedText,
     toolTrace,
     cards,
+    ...(completedPlan ? { plan: completedPlan } : {}),
   });
 
   return {
@@ -669,5 +893,6 @@ export async function runConciergeTurn(
     content: streamedText,
     toolTrace,
     cards,
+    ...(completedPlan ? { plan: completedPlan } : {}),
   };
 }

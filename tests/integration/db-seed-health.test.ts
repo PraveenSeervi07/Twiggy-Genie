@@ -28,6 +28,9 @@ const EXPECTED_TABLES = [
   "EvalResult",
   "AuditEvent",
   "AiIdempotencyRecord",
+  "AgentTaskPlan",
+  "AgentTaskStep",
+  "FoodMemoryItem",
 ] as const;
 
 describe("database baseline migration, demo seed & /api/health", () => {

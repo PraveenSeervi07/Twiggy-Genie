@@ -79,6 +79,7 @@ export async function POST(request: Request) {
         try {
           const result = await runConciergeTurn({
             userId: user.id,
+            conversationId: resolvedConversationId,
             message: input.message,
             history,
             idempotencyKey: turnIdempotencyKey,
