@@ -112,9 +112,9 @@ export function RailCrestStory() {
     <section
       ref={containerRef}
       aria-label="Culinary storytelling journey"
-      className="blueprint-surface-dark relative border-b border-[#382138] bg-surface-aubergine text-surface-canvas lg:min-h-[210vh]"
+      className="blueprint-surface-dark relative min-h-[155vh] border-b border-[#382138] bg-surface-aubergine text-surface-canvas lg:min-h-[210vh]"
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-14 sm:px-6 lg:sticky lg:top-[4.5rem] lg:min-h-[calc(100vh-4.5rem)] lg:px-10 lg:py-12">
+      <div className="sticky top-[4.25rem] mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-8 sm:px-6 lg:top-[4.5rem] lg:min-h-[calc(100vh-4.5rem)] lg:px-10 lg:py-12">
         {/* Top Progression Bar (Stone Mill style beats) */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-saffron">

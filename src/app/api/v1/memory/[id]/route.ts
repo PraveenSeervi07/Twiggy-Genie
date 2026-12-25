@@ -31,7 +31,10 @@ export async function PATCH(
     const { id } = await context.params;
     const input = await readValidatedJson(request, updateMemoryItemSchema);
     const item = await updateFoodMemoryItem(user.id, id, input.value);
-    return NextResponse.json({ item }, { headers: { "X-Request-Id": requestId } });
+    return NextResponse.json(
+      { item },
+      { headers: { "X-Request-Id": requestId, "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     return toErrorResponse(error, requestId);
   }
@@ -54,7 +57,10 @@ export async function DELETE(
 
     const { id } = await context.params;
     await deleteFoodMemoryItem(user.id, id);
-    return NextResponse.json({ deleted: true }, { headers: { "X-Request-Id": requestId } });
+    return NextResponse.json(
+      { deleted: true },
+      { headers: { "X-Request-Id": requestId, "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     return toErrorResponse(error, requestId);
   }

@@ -75,7 +75,7 @@ export function FlavorSpin() {
       <div className="flex flex-col items-center gap-4 lg:col-span-5">
         <div
           data-cursor="drag"
-          className="relative flex h-64 w-64 items-center justify-center rounded-full border border-[#3E263E] bg-surface-aubergine-deep shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] sm:h-72 sm:w-72"
+          className="relative flex h-64 w-64 items-center justify-center rounded-full border border-[#3E263E] bg-surface-aubergine-deep shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] [--spin-r:96px] sm:h-72 sm:w-72 sm:[--spin-r:112px]"
         >
           {/* Rotating Saffron Orbit Ring with Miniature Thumbnails */}
           <div
@@ -91,7 +91,7 @@ export function FlavorSpin() {
                 <div
                   key={node.id}
                   style={{
-                    transform: `rotate(${angle}deg) translate(112px) rotate(${-angle - rotationDeg}deg)`,
+                    transform: `rotate(${angle}deg) translate(var(--spin-r)) rotate(${-angle - rotationDeg}deg)`,
                   }}
                   className={`absolute left-1/2 top-1/2 -ml-4 -mt-4 h-8 w-8 overflow-hidden rounded-full border transition-all duration-300 motion-reduce:transition-none ${
                     isSelected

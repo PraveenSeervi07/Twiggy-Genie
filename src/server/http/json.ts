@@ -84,5 +84,6 @@ export function rateLimitedResponse(
     { status: 429 },
   );
   response.headers.set("Retry-After", String(safeRetryAfter));
+  response.headers.set("Cache-Control", "no-store");
   return response;
 }

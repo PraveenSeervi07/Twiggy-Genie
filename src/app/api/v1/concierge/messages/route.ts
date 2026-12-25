@@ -117,7 +117,7 @@ export async function POST(request: Request) {
       status: 200,
       headers: {
         "Content-Type": "text/event-stream; charset=utf-8",
-        "Cache-Control": "no-cache, no-transform",
+        "Cache-Control": "no-store, no-cache, no-transform",
         Connection: "keep-alive",
         "X-Request-Id": requestId,
       },

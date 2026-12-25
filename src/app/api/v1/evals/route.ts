@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     );
     if (!rl.allowed) return rateLimitedResponse(requestId, rl.retryAfterSeconds);
 
-    const runs = await listRecentEvalRuns(10);
+    const runs = await listRecentEvalRuns(10, user.id);
     const trend = computeReliabilityTrend(runs);
 
     return NextResponse.json(
@@ -33,7 +33,12 @@ export async function GET(request: Request) {
         runs,
         trend,
       },
-      { headers: { "X-Request-Id": requestId } },
+      {
+        headers: {
+          "X-Request-Id": requestId,
+          "Cache-Control": "no-store",
+        },
+      },
     );
   } catch (error) {
     return toErrorResponse(error, requestId);
@@ -55,7 +60,13 @@ export async function POST(request: Request) {
     const run = await runDeterministicEvalSuite(user.id);
     return NextResponse.json(
       { run },
-      { status: 201, headers: { "X-Request-Id": requestId } },
+      {
+        status: 201,
+        headers: {
+          "X-Request-Id": requestId,
+          "Cache-Control": "no-store",
+        },
+      },
     );
   } catch (error) {
     return toErrorResponse(error, requestId);

@@ -100,8 +100,8 @@ export function CoffeeSpiral() {
 
       <div className="mt-6 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
         {/* Circular orbiting dish stage */}
-        <div className="flex items-center justify-center lg:col-span-5">
-          <div className="relative h-64 w-64 sm:h-72 sm:w-72">
+        <div className="flex items-center justify-center overflow-visible lg:col-span-5">
+          <div className="relative h-64 w-64 [--orbit-r:96px] sm:h-72 sm:w-72 sm:[--orbit-r:124px]">
             <div
               aria-hidden="true"
               className="absolute inset-0 rounded-full border border-dashed border-accent-saffron/35"
@@ -127,7 +127,7 @@ export function CoffeeSpiral() {
                   aria-label={`Select ${item.name}`}
                   aria-pressed={isSelected}
                   style={{
-                    transform: `rotate(${angle}deg) translate(124px) rotate(${-angle}deg)`,
+                    transform: `rotate(${angle}deg) translate(var(--orbit-r)) rotate(${-angle}deg)`,
                   }}
                   className={`absolute left-1/2 top-1/2 -ml-5 -mt-5 h-10 w-10 overflow-hidden rounded-full border-2 transition-all duration-300 motion-reduce:transition-none ${
                     isSelected

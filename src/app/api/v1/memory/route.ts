@@ -31,7 +31,9 @@ export async function GET(request: Request) {
     if (!rl.allowed) return rateLimitedResponse(requestId, rl.retryAfterSeconds);
 
     const state = await getFoodMemoryState(user.id);
-    return NextResponse.json(state, { headers: { "X-Request-Id": requestId } });
+    return NextResponse.json(state, {
+      headers: { "X-Request-Id": requestId, "Cache-Control": "no-store" },
+    });
   } catch (error) {
     return toErrorResponse(error, requestId);
   }
@@ -52,11 +54,19 @@ export async function POST(request: Request) {
     const input = await readValidatedJson(request, postMemorySchema);
     if ("consent" in input) {
       const state = await setFoodMemoryConsent(user.id, input.consent);
-      return NextResponse.json(state, { headers: { "X-Request-Id": requestId } });
+      return NextResponse.json(state, {
+      headers: { "X-Request-Id": requestId, "Cache-Control": "no-store" },
+    });
     }
 
     const item = await upsertFoodMemoryItem(user.id, input);
-    return NextResponse.json({ item }, { status: 201, headers: { "X-Request-Id": requestId } });
+    return NextResponse.json(
+      { item },
+      {
+        status: 201,
+        headers: { "X-Request-Id": requestId, "Cache-Control": "no-store" },
+      },
+    );
   } catch (error) {
     return toErrorResponse(error, requestId);
   }
@@ -75,7 +85,10 @@ export async function DELETE(request: Request) {
     if (!rl.allowed) return rateLimitedResponse(requestId, rl.retryAfterSeconds);
 
     const deletedCount = await clearAllFoodMemory(user.id);
-    return NextResponse.json({ deletedCount }, { headers: { "X-Request-Id": requestId } });
+    return NextResponse.json(
+      { deletedCount },
+      { headers: { "X-Request-Id": requestId, "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     return toErrorResponse(error, requestId);
   }

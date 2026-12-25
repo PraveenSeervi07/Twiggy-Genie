@@ -41,7 +41,7 @@ export function JellyScroll({ children }: { children: React.ReactNode }) {
   return (
     <div
       ref={ref}
-      className="transition-transform duration-200 ease-out motion-reduce:transform-none"
+      className="will-change-transform transition-transform duration-200 ease-out motion-reduce:transform-none"
     >
       {children}
     </div>

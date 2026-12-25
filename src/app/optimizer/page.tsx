@@ -12,27 +12,46 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function OptimizerPage() {
-  const user = await getCurrentUser();
-  const prefs = user ? await getUserPreferences(user.id) : null;
-  const defaultBudgetInr = prefs?.defaultBudgetInr ?? 500;
-  const defaultDietary = prefs?.dietaryPreference ?? "veg";
-
-  const initialResult = await optimizeBudgetMeal(
-    {
-      budgetInr: defaultBudgetInr,
-      ...(prefs?.defaultCity ? { city: prefs.defaultCity } : {}),
-      dietaryType: defaultDietary,
-      excludeAllergens: prefs?.allergenExclusions ?? [],
-      mealSize: 2,
-      includeBeverageOrDessert: true,
+  let user = null;
+  let prefs = null;
+  let defaultBudgetInr = 500;
+  let defaultDietary: "veg" | "jain" | "eggetarian" | "non_veg" = "veg";
+  let initialResult: Awaited<ReturnType<typeof optimizeBudgetMeal>> = {
+    combinations: [],
+    targetBudgetPaise: defaultBudgetInr * 100,
+    effectivePolicy: {
+      dietaryType: "veg",
+      allowedDietaryTypes: ["jain", "veg"],
+      excludeAllergens: [],
     },
-    prefs
-      ? {
-          dietaryPreference: prefs.dietaryPreference,
-          excludeAllergens: prefs.allergenExclusions,
-        }
-      : null,
-  );
+    emptyReason: "Database storage is temporarily unavailable in this environment.",
+  };
+
+  try {
+    user = await getCurrentUser();
+    prefs = user ? await getUserPreferences(user.id) : null;
+    defaultBudgetInr = prefs?.defaultBudgetInr ?? 500;
+    defaultDietary = prefs?.dietaryPreference ?? "veg";
+
+    initialResult = await optimizeBudgetMeal(
+      {
+        budgetInr: defaultBudgetInr,
+        ...(prefs?.defaultCity ? { city: prefs.defaultCity } : {}),
+        dietaryType: defaultDietary,
+        excludeAllergens: prefs?.allergenExclusions ?? [],
+        mealSize: 2,
+        includeBeverageOrDessert: true,
+      },
+      prefs
+        ? {
+            dietaryPreference: prefs.dietaryPreference,
+            excludeAllergens: prefs.allergenExclusions,
+          }
+        : null,
+    );
+  } catch {
+    user = null;
+  }
 
   return (
     <div className="w-full">

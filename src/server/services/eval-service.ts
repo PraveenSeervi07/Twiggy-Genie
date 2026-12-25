@@ -974,8 +974,12 @@ function mapEvalRun(row: {
   };
 }
 
-export async function listRecentEvalRuns(limit: number = 10): Promise<EvalRunDto[]> {
+export async function listRecentEvalRuns(
+  limit: number = 10,
+  userId?: string,
+): Promise<EvalRunDto[]> {
   const rows = await prisma.evalRun.findMany({
+    ...(userId ? { where: { triggeredBy: userId } } : {}),
     orderBy: { startedAt: "desc" },
     take: Math.min(Math.max(limit, 1), 30),
     include: { results: true },

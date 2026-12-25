@@ -11,6 +11,7 @@ export interface CityAccordionItem {
   restaurantName: string;
   locality: string;
   restaurantCount: number;
+  sourceLabel: "Seeded Catalog" | "Static Preview (DB Offline)";
   imagePath: string | null;
 }
 
@@ -82,7 +83,8 @@ export function CityAccordion({
                 </p>
                 {isActive ? (
                   <p className="mt-0.5 truncate text-xs text-ink-inverse-muted">
-                    {item.locality} · {item.restaurantCount} kitchens
+                    {item.locality} · {item.restaurantCount} kitchens ·{" "}
+                    <span className="text-accent-saffron">{item.sourceLabel}</span>
                   </p>
                 ) : null}
               </div>

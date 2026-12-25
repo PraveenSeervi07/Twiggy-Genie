@@ -30,22 +30,35 @@ export default async function ComparePage({
       ).slice(0, 3)
     : [];
 
-  const [user, catalogDishes] = await Promise.all([
-    getCurrentUser(),
-    prisma.dish.findMany({
-      where: { isAvailable: true, restaurant: { isOpen: true } },
-      take: 30,
-      orderBy: [{ isSignature: "desc" }, { pricePaise: "asc" }],
-      select: {
-        id: true,
-        name: true,
-        pricePaise: true,
-        restaurant: { select: { name: true, city: true } },
-      },
-    }),
-  ]);
+  let dbUnavailable = false;
+  let catalogDishes: Array<{
+    id: string;
+    name: string;
+    pricePaise: number;
+    restaurant: { name: string; city: string };
+  }> = [];
+  let prefs = null;
 
-  const prefs = user ? await getUserPreferences(user.id) : null;
+  try {
+    const [user, rows] = await Promise.all([
+      getCurrentUser(),
+      prisma.dish.findMany({
+        where: { isAvailable: true, restaurant: { isOpen: true } },
+        take: 30,
+        orderBy: [{ isSignature: "desc" }, { pricePaise: "asc" }],
+        select: {
+          id: true,
+          name: true,
+          pricePaise: true,
+          restaurant: { select: { name: true, city: true } },
+        },
+      }),
+    ]);
+    catalogDishes = rows;
+    prefs = user ? await getUserPreferences(user.id) : null;
+  } catch {
+    dbUnavailable = true;
+  }
   let initialComparison = null;
 
   if (parsedIds.length >= 2) {
@@ -73,7 +86,16 @@ export default async function ComparePage({
         tone="sage"
         maxWidth="max-w-6xl"
       />
-      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+      <section className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+        {dbUnavailable ? (
+          <div
+            role="status"
+            className="rounded-2xl border border-safety-warn/35 bg-safety-warn-bg px-5 py-4 text-sm text-safety-warn"
+          >
+            Database storage is currently unavailable in this environment. Dish
+            lists require a configured database connection.
+          </div>
+        ) : null}
         <CompareClient
           availableDishes={catalogDishes.map((d) => ({
             id: d.id,

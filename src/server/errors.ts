@@ -11,6 +11,7 @@ export type ErrorCode =
   | "INVALID_CREDENTIALS"
   | "CSRF_REJECTED"
   | "RATE_LIMITED"
+  | "SERVICE_UNAVAILABLE"
   | "INTERNAL_ERROR"
   | "EMPTY_CART"
   | "RESTAURANT_CLOSED"
@@ -95,12 +96,40 @@ export function toErrorResponse(
       },
       meta: { requestId },
     };
-    return NextResponse.json(body, { status: error.status });
+    return NextResponse.json(body, {
+      status: error.status,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
-  // Log only safe error metadata — never raw DB errors, messages, or stacks.
-  const errorName = error instanceof Error ? error.name : typeof error;
-  console.error("[api_error]", { requestId, errorName });
+  // Detect Prisma / SQLite database connectivity or missing-schema failures without leaking internals.
+  const errName = error instanceof Error ? error.name : typeof error;
+  const errMsg = error instanceof Error ? error.message : "";
+  const isDbUnavailable =
+    errName === "PrismaClientInitializationError" ||
+    errName === "PrismaClientRustPanicError" ||
+    /P2021|P2022|P1001|P1003|readonly database|unable to open database|no such table/i.test(
+      errMsg,
+    );
+
+  console.error("[api_error]", { requestId, errorName: errName });
+
+  if (isDbUnavailable) {
+    return NextResponse.json<ErrorEnvelope>(
+      {
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message:
+            "Database storage is temporarily unavailable in this environment.",
+        },
+        meta: { requestId },
+      },
+      {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
+  }
 
   return NextResponse.json<ErrorEnvelope>(
     {
@@ -110,6 +139,9 @@ export function toErrorResponse(
       },
       meta: { requestId },
     },
-    { status: 500 },
+    {
+      status: 500,
+      headers: { "Cache-Control": "no-store" },
+    },
   );
 }

@@ -293,6 +293,7 @@ export default async function HomePage() {
       restaurantName: preferred?.name ?? fallback.restaurantName,
       locality: preferred?.locality ?? fallback.locality,
       restaurantCount: matches.length > 0 ? matches.length : fallback.restaurantCount,
+      sourceLabel: matches.length > 0 ? "Seeded Catalog" : "Static Preview (DB Offline)",
       imagePath: preferred?.imagePath ?? fallback.imagePath,
     };
   });

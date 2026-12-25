@@ -25,23 +25,40 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function DiscoverPage() {
-  const user = await getCurrentUser();
-  const prefs = user ? await getUserPreferences(user.id) : null;
-
-  const initialData = await searchRestaurants(
-    {
-      city: prefs?.defaultCity ?? undefined,
-      maxPriceInr: prefs?.defaultBudgetInr ?? undefined,
-      limit: 12,
-      offset: 0,
+  let dbUnavailable = false;
+  let prefs = null;
+  let initialData: Awaited<ReturnType<typeof searchRestaurants>> = {
+    items: [],
+    total: 0,
+    limit: 12,
+    offset: 0,
+    effectivePolicy: {
+      dietaryType: "non_veg",
+      allowedDietaryTypes: ["jain", "veg", "eggetarian", "non_veg"],
+      excludeAllergens: [],
     },
-    prefs
-      ? {
-          dietaryPreference: prefs.dietaryPreference,
-          excludeAllergens: prefs.allergenExclusions,
-        }
-      : null,
-  );
+  };
+
+  try {
+    const user = await getCurrentUser();
+    prefs = user ? await getUserPreferences(user.id) : null;
+    initialData = await searchRestaurants(
+      {
+        city: prefs?.defaultCity ?? undefined,
+        maxPriceInr: prefs?.defaultBudgetInr ?? undefined,
+        limit: 12,
+        offset: 0,
+      },
+      prefs
+        ? {
+            dietaryPreference: prefs.dietaryPreference,
+            excludeAllergens: prefs.allergenExclusions,
+          }
+        : null,
+    );
+  } catch {
+    dbUnavailable = true;
+  }
 
   const spotlight = initialData.items.find((r) => Boolean(r.imagePath));
 
@@ -70,6 +87,15 @@ export default async function DiscoverPage() {
       />
 
       <section className="mx-auto w-full max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-10 lg:py-12">
+        {dbUnavailable ? (
+          <div
+            role="status"
+            className="rounded-2xl border border-safety-warn/35 bg-safety-warn-bg px-5 py-4 text-sm text-safety-warn"
+          >
+            Database storage is currently unavailable in this environment.
+            Connect a configured database to browse curated kitchens and menus.
+          </div>
+        ) : null}
         {spotlight && spotlight.imagePath ? (
           <div className="grid grid-cols-1 gap-6 overflow-hidden rounded-[1.5rem] border border-border-hairline bg-surface-aubergine p-5 text-ink-inverse shadow-[0_24px_60px_-28px_rgba(33,19,33,0.55)] lg:grid-cols-12 lg:items-center lg:p-7">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 lg:col-span-6">

@@ -13,6 +13,7 @@ const INTELLIGENCE_LINKS = [
   { href: "/preferences", label: "Safety profile" },
   { href: "/reliability", label: "Reliability & evals" },
   { href: "/developers", label: "Remote MCP" },
+  { href: "/imprint", label: "Imprint & provenance" },
 ] as const;
 
 const CITIES = [

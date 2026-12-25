@@ -112,9 +112,9 @@ export function StoneMillStory() {
     <section
       ref={sectionRef}
       aria-label="Culinary craft scroll story: Grind, Pour, Sip, Discover"
-      className="relative border-b border-border-hairline bg-surface-subtle lg:min-h-[190vh]"
+      className="relative min-h-[150vh] border-b border-border-hairline bg-surface-subtle lg:min-h-[190vh]"
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-14 sm:px-6 lg:sticky lg:top-[4.5rem] lg:min-h-[calc(100vh-4.5rem)] lg:px-10 lg:py-12">
+      <div className="sticky top-[4.25rem] mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-8 sm:px-6 lg:top-[4.5rem] lg:min-h-[calc(100vh-4.5rem)] lg:px-10 lg:py-12">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">

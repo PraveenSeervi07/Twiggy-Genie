@@ -19,7 +19,10 @@ export async function GET(request: Request) {
     if (!rl.allowed) return rateLimitedResponse(requestId, rl.retryAfterSeconds);
 
     const events = await getUserActivityTimeline(user.id, 30);
-    return NextResponse.json({ events }, { headers: { "X-Request-Id": requestId } });
+    return NextResponse.json(
+      { events },
+      { headers: { "X-Request-Id": requestId, "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     return toErrorResponse(error, requestId);
   }
