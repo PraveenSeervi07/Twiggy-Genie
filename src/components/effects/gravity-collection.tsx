@@ -192,7 +192,7 @@ export function GravityCollection({
   return (
     <section
       aria-label="Playful gravity kitchen stage"
-      className="rounded-[1.5rem] border border-border-hairline bg-surface-card p-5 shadow-sm sm:p-6"
+      className="glass-card rounded-[1.5rem] p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -212,8 +212,8 @@ export function GravityCollection({
             aria-pressed={gravityOn}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral ${
               gravityOn
-                ? "bg-accent-coral text-ink-inverse"
-                : "bg-surface-aubergine text-ink-inverse hover:bg-accent-coral"
+                ? "bg-accent-coral text-white"
+                : "bg-accent-primary text-[var(--theme-on-accent)] hover:opacity-90"
             }`}
           >
             <span>{gravityOn ? "Gravity Active" : "Drop Gravity"}</span>
@@ -221,7 +221,7 @@ export function GravityCollection({
           <button
             type="button"
             onClick={resetStage}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-canvas px-3.5 py-2 text-xs font-medium text-ink-primary transition-colors hover:border-accent-coral hover:text-accent-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral"
+            className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-ink-primary transition-colors hover:border-accent-coral hover:text-accent-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
@@ -236,9 +236,9 @@ export function GravityCollection({
             <Link
               key={item.slug}
               href={`/restaurants/${item.slug}`}
-              className="group overflow-hidden rounded-2xl border border-border-hairline bg-surface-canvas transition-all hover:-translate-y-0.5 hover:border-accent-coral/50 hover:shadow-md"
+              className="glass-card group overflow-hidden rounded-2xl transition-all hover:-translate-y-0.5 hover:border-accent-coral/50 hover:shadow-md"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-aubergine">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
                 {item.imagePath ? (
                   <Image
                     src={item.imagePath}
@@ -275,7 +275,7 @@ export function GravityCollection({
       ) : (
         <div
           ref={stageRef}
-          className="relative mt-5 h-[360px] w-full overflow-hidden rounded-2xl border border-white/15 bg-surface-aubergine"
+          className="glass-panel relative mt-5 h-[360px] w-full overflow-hidden rounded-2xl"
         >
           {stageItems.map((item, idx) => {
             const node = nodes[idx] ?? { x: idx * 210 + 16, y: 16, vx: 0, vy: 0 };
@@ -289,9 +289,9 @@ export function GravityCollection({
                 style={{
                   transform: `translate3d(${node.x}px, ${node.y}px, 0)`,
                 }}
-                className="absolute left-0 top-0 w-60 cursor-grab select-none overflow-hidden rounded-2xl border border-accent-saffron/45 bg-surface-forest-soft text-ink-inverse shadow-2xl active:cursor-grabbing"
+                className="glass-popover absolute left-0 top-0 w-60 cursor-grab select-none overflow-hidden rounded-2xl border-accent-primary/45 text-ink-primary active:cursor-grabbing"
               >
-                <div className="relative h-24 w-full bg-surface-aubergine">
+                <div className="relative h-24 w-full bg-surface-subtle">
                   {item.imagePath ? (
                     <Image
                       src={item.imagePath}
@@ -310,10 +310,10 @@ export function GravityCollection({
                 </div>
                 <div className="flex items-center justify-between gap-2 p-3">
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-accent-saffron">
+                    <p className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-accent-primary">
                       {item.city}
                     </p>
-                    <p className="truncate font-display text-sm font-medium text-ink-inverse">
+                    <p className="truncate font-display text-sm font-medium text-ink-primary">
                       {item.name}
                     </p>
                   </div>

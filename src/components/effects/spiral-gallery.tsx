@@ -156,7 +156,7 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
 
   return (
     <div
-      className="relative space-y-5 rounded-[1.5rem] border border-white/15 bg-surface-aubergine p-5 text-ink-inverse shadow-[0_28px_70px_-30px_rgba(21,11,21,0.7)] sm:p-7"
+      className="relative space-y-5 rounded-[1.5rem] border border-white/15 bg-[#151018] p-5 text-[#F7F1E8] shadow-[0_28px_70px_-30px_rgba(21,11,21,0.7)] sm:p-7"
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="region"
@@ -166,11 +166,11 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
       {/* Top Bar: Counter, Hint & Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center rounded-full border border-accent-saffron/40 bg-accent-saffron/12 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-saffron">
+          <span className="inline-flex items-center rounded-full border border-[#F1C75B]/40 bg-[#F1C75B]/12 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F1C75B]">
             {String(safeActive + 1).padStart(2, "0")} /{" "}
             {String(count).padStart(2, "0")}
           </span>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-inverse-muted">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#CFC4BA]">
             Spiral Gallery · Drag, Wheel, or Arrow Keys
           </p>
         </div>
@@ -180,7 +180,7 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
             type="button"
             onClick={() => stepBy(-1)}
             aria-label="Previous kitchen in spiral"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-surface-forest-soft text-ink-inverse transition-colors hover:border-accent-saffron hover:text-accent-saffron focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#F7F1E8] backdrop-blur-md transition-colors hover:border-[#F1C75B] hover:text-[#F1C75B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F1C75B]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -188,7 +188,7 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
             type="button"
             onClick={() => stepBy(1)}
             aria-label="Next kitchen in spiral"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-surface-forest-soft text-ink-inverse transition-colors hover:border-accent-saffron hover:text-accent-saffron focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#F7F1E8] backdrop-blur-md transition-colors hover:border-[#F1C75B] hover:text-[#F1C75B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F1C75B]"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -196,7 +196,7 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
             ref={triggerRef}
             type="button"
             onClick={() => setZoomedIndex(safeActive)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-accent-coral/50 bg-accent-coral/20 px-3.5 py-1.5 text-xs font-medium text-ink-inverse transition-colors hover:bg-accent-coral hover:text-ink-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#EE754C]/50 bg-[#EE754C]/20 px-3.5 py-1.5 text-xs font-medium text-[#F7F1E8] backdrop-blur-md transition-colors hover:bg-[#EE754C] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F1C75B]"
           >
             <Expand className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Zoom View</span>
@@ -252,13 +252,13 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
                     setActiveIndex(idx);
                   }
                 }}
-                className={`group cursor-pointer overflow-hidden rounded-2xl border bg-surface-forest-soft shadow-lg transition-colors ${
+                className={`group cursor-pointer overflow-hidden rounded-2xl border bg-[#221A26]/90 shadow-lg backdrop-blur-md transition-colors ${
                   isCenter
-                    ? "border-accent-saffron/70 ring-1 ring-accent-saffron/30"
-                    : "border-white/15 hover:border-accent-coral/60"
+                    ? "border-[#F1C75B]/70 ring-1 ring-[#F1C75B]/30"
+                    : "border-white/15 hover:border-[#EE754C]/60"
                 }`}
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-aubergine">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#151018]">
                   {item.imagePath ? (
                     <Image
                       src={item.imagePath}
@@ -274,8 +274,8 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
                       className="h-full w-full rounded-none border-0"
                     />
                   )}
-                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface-aubergine/90 to-transparent" />
-                  <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-surface-aubergine/90 px-2.5 py-0.5 text-[11px] font-semibold text-accent-saffron backdrop-blur-xs">
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#151018]/90 to-transparent" />
+                  <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#151018]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#F1C75B] backdrop-blur-xs">
                     <Star className="h-3 w-3 fill-current" aria-hidden="true" />
                     {item.rating.toFixed(1)}
                   </span>
@@ -283,17 +283,17 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
 
                 <div className="flex items-start justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent-mauve">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D8C7DC]">
                       {item.city} · {item.locality}
                     </p>
-                    <h3 className="mt-1 truncate font-display text-lg font-medium text-ink-inverse">
+                    <h3 className="mt-1 truncate font-display text-lg font-medium text-[#F7F1E8]">
                       {item.name}
                     </h3>
                   </div>
                   <Link
                     href={`/restaurants/${item.slug}`}
                     aria-label={`Inspect menu for ${item.name}`}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-surface-aubergine text-ink-inverse transition-colors hover:border-accent-coral hover:bg-accent-coral"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#151018] text-[#F7F1E8] transition-colors hover:border-[#EE754C] hover:bg-[#EE754C] hover:text-white"
                   >
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
@@ -307,9 +307,9 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
       {/* Bottom Bar: Active Kitchen Summary + Progress Track */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex min-w-0 items-center gap-2 text-ink-inverse-muted">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-coral" aria-hidden="true" />
-            <span className="truncate font-medium text-ink-inverse">
+          <div className="flex min-w-0 items-center gap-2 text-[#CFC4BA]">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#EE754C]" aria-hidden="true" />
+            <span className="truncate font-medium text-[#F7F1E8]">
               {activeItem.name}
             </span>
             <span aria-hidden="true">·</span>
@@ -327,17 +327,17 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
                 onClick={() => setActiveIndex(idx)}
                 className={`h-2 rounded-full transition-all motion-reduce:transition-none ${
                   idx === safeActive
-                    ? "w-6 bg-accent-saffron"
-                    : "w-2 bg-white/25 hover:bg-accent-mauve"
+                    ? "w-6 bg-[#F1C75B]"
+                    : "w-2 bg-white/25 hover:bg-[#D8C7DC]"
                 }`}
               />
             ))}
           </div>
         </div>
 
-        <div className="h-1 w-full overflow-hidden rounded-full bg-surface-forest-soft">
+        <div className="h-1 w-full overflow-hidden rounded-full bg-white/12">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-accent-coral to-accent-saffron transition-[width] duration-300 motion-reduce:transition-none"
+            className="h-full rounded-full bg-gradient-to-r from-[#EE754C] to-[#F1C75B] transition-[width] duration-300 motion-reduce:transition-none"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -349,7 +349,7 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="spiral-zoom-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-surface-aubergine/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
           onClick={(event) => {
             if (event.target === event.currentTarget) {
               setZoomedIndex(null);
@@ -357,8 +357,8 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
             }
           }}
         >
-          <div className="relative w-full max-w-2xl overflow-hidden rounded-[1.5rem] border border-white/20 bg-surface-forest-soft text-ink-inverse shadow-2xl">
-            <div className="relative aspect-[16/10] w-full bg-surface-aubergine">
+          <div className="glass-popover relative w-full max-w-2xl overflow-hidden rounded-[1.5rem] text-ink-primary">
+            <div className="relative aspect-[16/10] w-full bg-surface-subtle">
               {zoomedItem.imagePath ? (
                 <Image
                   src={zoomedItem.imagePath}
@@ -382,7 +382,7 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
                   setZoomedIndex(null);
                   triggerRef.current?.focus();
                 }}
-                className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-surface-aubergine/90 text-ink-inverse transition-colors hover:border-accent-coral hover:bg-accent-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
+                className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-md transition-colors hover:border-[#EE754C] hover:bg-[#EE754C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -390,12 +390,12 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
 
             <div className="flex flex-wrap items-center justify-between gap-4 p-6">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent-saffron">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent-primary">
                   {zoomedItem.city} · {zoomedItem.locality} · ★ {zoomedItem.rating.toFixed(1)}
                 </p>
                 <h3
                   id="spiral-zoom-title"
-                  className="mt-1 font-display text-2xl font-medium text-ink-inverse"
+                  className="mt-1 font-display text-2xl font-medium text-ink-primary"
                 >
                   {zoomedItem.name}
                 </h3>
@@ -404,7 +404,7 @@ export function SpiralGallery({ items }: { items: SpiralGalleryItem[] }) {
               <div className="flex items-center gap-2">
                 <Link
                   href={`/restaurants/${zoomedItem.slug}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-accent-coral px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta"
+                  className="inline-flex items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-sm font-semibold text-[var(--theme-on-accent)] transition-opacity hover:opacity-90"
                 >
                   <span>Inspect Full Menu</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

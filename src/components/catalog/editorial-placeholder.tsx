@@ -20,7 +20,7 @@ export function EditorialPlaceholder({
     <div
       aria-hidden="true"
       className={cn(
-        "blueprint-surface relative flex items-center justify-center overflow-hidden rounded-xl border border-border-hairline bg-surface-aubergine text-surface-canvas",
+        "blueprint-surface relative flex items-center justify-center overflow-hidden rounded-xl border border-border-hairline bg-surface-aubergine text-ink-primary",
         className,
       )}
     >

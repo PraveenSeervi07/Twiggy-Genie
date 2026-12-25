@@ -121,11 +121,11 @@ export function FoodMemoryPanel({ refreshKey = 0 }: { refreshKey?: number }) {
   return (
     <section
       aria-label="Adaptive Food Memory"
-      className="rounded-2xl border border-border-hairline bg-surface-card p-5 shadow-[0_1px_2px_rgba(26,24,21,0.04),0_10px_28px_-16px_rgba(18,44,34,0.12)]"
+      className="glass-card rounded-2xl p-5"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-aubergine text-accent-saffron">
+          <span className="glass-pill inline-flex h-7 w-7 items-center justify-center rounded-full text-accent-primary">
             <Brain className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <h3 className="font-display text-base font-medium text-ink-primary">
@@ -186,7 +186,7 @@ export function FoodMemoryPanel({ refreshKey = 0 }: { refreshKey?: number }) {
               <button
                 type="submit"
                 aria-label="Save memory"
-                className="inline-flex items-center gap-1 rounded-full bg-surface-aubergine px-3 py-1 text-xs font-medium text-surface-canvas hover:bg-accent-coral"
+                className="inline-flex items-center gap-1 rounded-full bg-accent-primary px-3 py-1 text-xs font-semibold text-[var(--theme-on-accent)] transition-opacity hover:opacity-90"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add
@@ -218,14 +218,14 @@ export function FoodMemoryPanel({ refreshKey = 0 }: { refreshKey?: number }) {
                       <button
                         type="button"
                         onClick={() => void handleSaveEdit(item.id)}
-                        className="rounded-full bg-surface-aubergine px-2.5 py-0.5 text-[11px] font-medium text-surface-canvas"
+                        className="rounded-full bg-accent-primary px-2.5 py-0.5 text-[11px] font-semibold text-[var(--theme-on-accent)]"
                       >
                         Save
                       </button>
                     </div>
                   ) : (
                     <div className="min-w-0 flex-1">
-                      <span className="mr-1.5 rounded bg-accent-saffron/35 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-surface-aubergine">
+                      <span className="mr-1.5 rounded bg-accent-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-accent-primary">
                         {item.category}
                       </span>
                       <span className="font-medium text-ink-primary">{item.value}</span>

@@ -50,7 +50,7 @@ export function OrderJourneyRoad({ status }: { status: string }) {
   return (
     <div
       aria-label={`Order progress: ${ORDER_ROAD_STEPS[activeIndex]?.label ?? status}`}
-      className="rounded-2xl border border-border-hairline bg-surface-card p-5 sm:p-6"
+      className="glass-card rounded-2xl p-5 sm:p-6"
     >
       {/* Inline SVG Page Road progress track */}
       <div className="relative px-2">
@@ -65,7 +65,7 @@ export function OrderJourneyRoad({ status }: { status: string }) {
             y1="4"
             x2="100"
             y2="4"
-            stroke="#DFCBB5"
+            stroke="var(--theme-border-strong)"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -74,7 +74,7 @@ export function OrderJourneyRoad({ status }: { status: string }) {
             y1="4"
             x2={progressPercent}
             y2="4"
-            stroke="#E56C43"
+            stroke="var(--theme-accent-primary)"
             strokeWidth="3"
             strokeLinecap="round"
             className="transition-all duration-500 ease-out"

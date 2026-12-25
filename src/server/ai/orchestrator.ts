@@ -14,7 +14,10 @@ import type { CartDto } from "@/server/services/cart-service";
 import type { RestaurantSearchResult } from "@/server/services/catalog-service";
 import type { OrderDto, OrderPreviewDto } from "@/server/services/order-service";
 import { getUserPreferences } from "@/server/services/preferences-service";
-import { learnFromMessageIfConsented } from "@/server/services/food-memory-service";
+import {
+  getFoodMemoryState,
+  learnFromMessageIfConsented,
+} from "@/server/services/food-memory-service";
 import type { RecommendationResult } from "@/server/services/recommendation-service";
 import {
   buildConciergeSystemInstruction,
@@ -32,6 +35,25 @@ import { GEMINI_FUNCTION_DECLARATIONS, TOOL_METADATA } from "./tool-contracts";
 import { executeAuthorizedTool, type ToolExecutionOutcome } from "./tool-executor";
 
 const MAX_TOOL_ROUNDS = 4;
+const GEMINI_ROUND_TIMEOUT_MS = 25_000;
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          const err = new Error(`Gemini request timed out after ${timeoutMs}ms`);
+          err.name = "TimeoutError";
+          reject(err);
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 export interface ConciergeCard {
   kind:
@@ -263,11 +285,14 @@ export function parseLocalIntent(message: string): ParsedLocalIntent {
     return { action: "view_cart", excludeAllergens };
   }
 
-  // Keyword extraction for cuisine/dish hints
+  // Keyword extraction for cuisine/dish hints (specific dishes prioritized over modifiers)
   let query: string | undefined;
-  const keywordMatch = /\b(dosa|biryani|thali|paneer|idli|pongal|khichdi|prawn|fish|chicken|noodle|bowl|salad|coffee|dal)\b/i.exec(lower);
-  if (keywordMatch?.[1]) {
-    query = keywordMatch[1].toLowerCase();
+  const dishMatch = /\b(dosa|biryani|thali|paneer|idli|pongal|khichdi|prawn|fish|chicken|noodle|bowl|salad|coffee|kaapi|dal|wada|vada|uttapam|sabudana|rasam|tikka|korma|solkadhi|halwa|phirni)\b/i.exec(lower);
+  const modifierMatch = /\b(curry|masala)\b/i.exec(lower);
+  if (dishMatch?.[1]) {
+    query = dishMatch[1].toLowerCase();
+  } else if (modifierMatch?.[1]) {
+    query = modifierMatch[1].toLowerCase();
   }
 
   if (/\brestaurants?\b|\bplaces?\b|\bkitchens?\b/i.test(lower) && !/\bdish|meal|recommend|dinner|lunch|breakfast/i.test(lower)) {
@@ -305,6 +330,13 @@ export async function runConciergeTurn(
 
   const prefs = await getUserPreferences(userId);
   await learnFromMessageIfConsented(userId, message);
+  const foodMemoryState = await getFoodMemoryState(userId).catch(() => null);
+  const consentedMemories = foodMemoryState?.consent
+    ? foodMemoryState.items.map((item) => ({
+        category: item.category,
+        value: item.value,
+      }))
+    : [];
   const toolTrace: ToolTraceEntry[] = [];
   const cards: ConciergeCard[] = [];
   const executedMutatingCalls = new Set<string>();
@@ -351,19 +383,23 @@ export async function runConciergeTurn(
         dietaryPreference: prefs.dietaryPreference,
         excludeAllergens: prefs.allergenExclusions,
         defaultCity: prefs.defaultCity,
+        foodMemories: consentedMemories,
       });
 
       for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-        const stream = await client.models.generateContentStream({
-          model: env.GEMINI_MODEL,
-          contents,
-          config: {
-            systemInstruction,
-            tools: [{ functionDeclarations: GEMINI_FUNCTION_DECLARATIONS }],
-            temperature: 0.2,
-            maxOutputTokens: 1024,
-          },
-        });
+        const stream = await withTimeout(
+          client.models.generateContentStream({
+            model: env.GEMINI_MODEL,
+            contents,
+            config: {
+              systemInstruction,
+              tools: [{ functionDeclarations: GEMINI_FUNCTION_DECLARATIONS }],
+              temperature: 0.2,
+              maxOutputTokens: 1024,
+            },
+          }),
+          GEMINI_ROUND_TIMEOUT_MS,
+        );
 
         const roundFunctionCalls: FunctionCall[] = [];
         let roundText = "";

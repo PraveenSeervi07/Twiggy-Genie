@@ -65,15 +65,15 @@ export function CoffeeSpiral() {
   return (
     <section
       aria-label="Culinary pour spiral carousel"
-      className="rounded-3xl border border-border-hairline bg-surface-aubergine p-6 text-ink-inverse shadow-xl sm:p-8"
+      className="glass-panel rounded-3xl p-6 text-ink-primary sm:p-8"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-hairline pb-5">
         <div>
-          <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-saffron">
+          <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-primary">
             <Coffee className="h-3.5 w-3.5 text-accent-coral" aria-hidden="true" />
             Culinary Spiral · Craft Rotation
           </p>
-          <h2 className="mt-1 font-display text-2xl font-medium text-white sm:text-3xl">
+          <h2 className="mt-1 font-display text-2xl font-medium text-ink-primary sm:text-3xl">
             Signature Pour &amp; Spice Collection
           </h2>
         </div>
@@ -83,7 +83,7 @@ export function CoffeeSpiral() {
             type="button"
             onClick={() => step(-1)}
             aria-label="Previous craft item"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-surface-forest-soft text-white hover:border-accent-saffron hover:text-accent-saffron"
+            className="glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-primary hover:border-accent-primary hover:text-accent-primary"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -91,7 +91,7 @@ export function CoffeeSpiral() {
             type="button"
             onClick={() => step(1)}
             aria-label="Next craft item"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-surface-forest-soft text-white hover:border-accent-saffron hover:text-accent-saffron"
+            className="glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-primary hover:border-accent-primary hover:text-accent-primary"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -153,15 +153,15 @@ export function CoffeeSpiral() {
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent-mauve">
             {current.city} · {current.kitchen}
           </p>
-          <h3 className="font-display text-3xl font-medium text-white">
+          <h3 className="font-display text-3xl font-medium text-ink-primary">
             {current.name}
           </h3>
-          <p className="max-w-lg text-sm leading-relaxed text-ink-inverse-muted">
+          <p className="max-w-lg text-sm leading-relaxed text-ink-secondary">
             {current.note}
           </p>
           <Link
             href={current.href}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-coral px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#8A2F14]"
           >
             <span>Explore {current.city} kitchens</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

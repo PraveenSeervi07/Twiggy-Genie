@@ -52,10 +52,10 @@ export function RiftTransition({
         </button>
       </div>
 
-      <div className="relative mt-5 grid grid-cols-1 gap-5 overflow-hidden rounded-2xl border border-border-hairline bg-surface-aubergine p-5 text-ink-inverse md:grid-cols-12 md:items-center">
+      <div className="glass-panel relative mt-5 grid grid-cols-1 gap-5 overflow-hidden rounded-2xl p-5 text-ink-primary md:grid-cols-12 md:items-center">
         {/* Left photographic wing shifts subtly when parted */}
         <div
-          className={`motion-reduce:transition-none relative aspect-[16/10] overflow-hidden rounded-xl border border-white/15 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:col-span-6 ${
+          className={`motion-reduce:transition-none relative aspect-[16/10] overflow-hidden rounded-xl border border-border-hairline transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:col-span-6 ${
             parted ? "md:-translate-x-2" : "md:translate-x-0"
           }`}
         >
@@ -82,12 +82,12 @@ export function RiftTransition({
             parted ? "md:translate-x-2" : "md:translate-x-0"
           }`}
         >
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-accent-saffron/45 bg-accent-saffron/12 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-accent-saffron">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-accent-primary/45 bg-accent-primary/12 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-accent-primary">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Deterministic Catalog Verification</span>
           </div>
 
-          <p className="text-sm leading-relaxed text-ink-inverse-muted">
+          <p className="text-sm leading-relaxed text-ink-secondary">
             {restaurantName} in {locality} carries server-verified cuisine tags (
             {cuisineTags.join(", ") || "regional Indian"}) with strict allergen
             confidence preservation. Missing ingredient claims are never padded
@@ -95,19 +95,19 @@ export function RiftTransition({
           </p>
 
           <dl className="grid grid-cols-2 gap-3 pt-1 text-xs">
-            <div className="rounded-xl border border-white/15 bg-surface-forest-soft p-3">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent-mauve">
+            <div className="glass-card rounded-xl p-3">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent-primary">
                 Estimated Prep
               </dt>
-              <dd className="mt-1 font-medium text-ink-inverse">
+              <dd className="mt-1 font-medium text-ink-primary">
                 ~{avgPrepMinutes} minutes
               </dd>
             </div>
-            <div className="rounded-xl border border-white/15 bg-surface-forest-soft p-3">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent-mauve">
+            <div className="glass-card rounded-xl p-3">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent-primary">
                 Jain Support
               </dt>
-              <dd className="mt-1 font-medium text-ink-inverse">
+              <dd className="mt-1 font-medium text-ink-primary">
                 {supportsJain ? "Root-Free Dishes Flagged" : "Standard Prep"}
               </dd>
             </div>

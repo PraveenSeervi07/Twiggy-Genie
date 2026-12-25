@@ -333,7 +333,7 @@ export function ConciergeWorkspace({
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Sidebar: Conversations */}
       <aside className="space-y-4 lg:col-span-3">
-        <Card className="p-4">
+        <Card className="glass-panel p-4">
           <Button
             variant="primary"
             size="sm"
@@ -361,8 +361,8 @@ export function ConciergeWorkspace({
                       onClick={() => loadConversation(c.id)}
                       className={`w-full truncate rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
                         c.id === conversationId
-                          ? "bg-surface-subtle font-medium text-accent-primary"
-                          : "text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+                          ? "bg-accent-primary/15 font-medium text-accent-primary"
+                          : "text-ink-secondary hover:bg-surface-subtle/75 hover:text-ink-primary"
                       }`}
                     >
                       {c.title}
@@ -374,7 +374,7 @@ export function ConciergeWorkspace({
           </div>
         </Card>
 
-        <Card className="space-y-2 bg-surface-subtle/60 p-4 text-xs text-ink-secondary">
+        <Card className="glass-panel space-y-2 p-4 text-xs text-ink-secondary">
           <p className="flex items-center gap-1.5 font-semibold text-ink-primary">
             <ShieldCheck className="h-3.5 w-3.5 text-accent-primary" aria-hidden="true" />
             <span>Enforced Safety Profile</span>
@@ -399,14 +399,14 @@ export function ConciergeWorkspace({
 
       {/* Main Concierge Canvas */}
       <div className="flex flex-col gap-4 lg:col-span-9">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-hairline bg-surface-card px-4 py-3">
+        <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
           <GenieAsciiPulse active={streaming} />
           <span
             data-testid="ai-mode-badge"
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium ${
               activeMode === "gemini"
-                ? "border-accent-coral/35 bg-surface-aubergine text-accent-saffron"
-                : "border-accent-warm/35 bg-safety-warn-bg text-safety-warn"
+                ? "border-accent-primary/40 bg-accent-primary/12 text-accent-primary"
+                : "border-accent-warm/40 bg-safety-warn-bg text-safety-warn"
             }`}
           >
             {activeMode === "gemini"
@@ -437,7 +437,7 @@ export function ConciergeWorkspace({
                       key={prompt}
                       type="button"
                       onClick={() => sendMessage(prompt)}
-                      className="rounded-full border border-border-hairline bg-surface-canvas px-3.5 py-2 text-xs font-medium text-ink-primary transition-colors hover:border-accent-primary/40 hover:bg-surface-subtle"
+                      className="glass-pill rounded-full px-3.5 py-2 text-xs font-medium text-ink-primary transition-colors hover:border-accent-primary/55 hover:text-accent-primary"
                     >
                       {prompt}
                     </button>
@@ -450,8 +450,8 @@ export function ConciergeWorkspace({
                   key={msg.id}
                   className={
                     msg.role === "user"
-                      ? "ml-auto max-w-[85%] rounded-2xl bg-accent-primary px-4 py-3 text-sm text-white"
-                      : "max-w-full rounded-2xl border border-border-hairline bg-surface-card p-4 text-sm text-ink-primary"
+                      ? "ml-auto max-w-[85%] rounded-2xl bg-accent-primary px-4 py-3 text-sm font-medium text-[var(--theme-on-accent)] shadow-[0_10px_28px_-12px_rgba(201,82,43,0.35)]"
+                      : "glass-card max-w-full rounded-2xl p-4 text-sm text-ink-primary"
                   }
                 >
                   {msg.role === "assistant" && msg.mode ? (

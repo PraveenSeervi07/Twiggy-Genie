@@ -16,7 +16,7 @@ export function ParticleScatter() {
   const [scattered, setScattered] = React.useState(false);
 
   return (
-    <div className="rounded-3xl border border-border-hairline bg-surface-card p-5 shadow-sm">
+    <div className="glass-card rounded-3xl p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-coral">
@@ -30,14 +30,14 @@ export function ParticleScatter() {
           type="button"
           onClick={() => setScattered((s) => !s)}
           aria-pressed={scattered}
-          className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface-canvas px-3 py-1.5 text-xs font-medium text-ink-primary hover:border-accent-coral hover:text-accent-coral"
+          className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-ink-primary hover:border-accent-coral hover:text-accent-coral"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           <span>{scattered ? "Align" : "Scatter"}</span>
         </button>
       </div>
 
-      <div className="mt-5 flex min-h-20 flex-wrap items-center justify-center gap-2.5 overflow-hidden rounded-2xl border border-border-hairline bg-surface-canvas p-4">
+      <div className="mt-5 flex min-h-20 flex-wrap items-center justify-center gap-2.5 overflow-hidden rounded-2xl border border-border-hairline bg-surface-subtle/60 p-4">
         {SPICES.map((spice, idx) => {
           const offsetX = scattered ? (idx % 2 === 0 ? -1 : 1) * (10 + idx * 5) : 0;
           const offsetY = scattered ? (idx % 3 === 0 ? -12 : 10) : 0;
@@ -48,7 +48,7 @@ export function ParticleScatter() {
               style={{
                 transform: `translate(${offsetX}px, ${offsetY}px) rotate(${rotate}deg)`,
               }}
-              className="rounded-full border border-accent-coral/35 bg-surface-aubergine px-3 py-1 font-mono text-[11px] text-accent-saffron transition-transform duration-500 ease-out motion-reduce:transition-none"
+              className="glass-pill rounded-full border-accent-coral/35 px-3 py-1 font-mono text-[11px] font-medium text-accent-primary transition-transform duration-500 ease-out motion-reduce:transition-none"
             >
               {spice}
             </span>

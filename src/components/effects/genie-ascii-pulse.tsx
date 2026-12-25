@@ -43,16 +43,16 @@ export function GenieAsciiPulse({ active }: { active: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="flex items-center gap-3 rounded-2xl border border-[#3E263E] bg-surface-aubergine px-3.5 py-2.5 text-accent-saffron"
+      className="glass-pill flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-accent-primary"
     >
       <pre className="font-mono text-[10px] leading-[1.15] text-accent-coral">
         {ASCII_FRAMES[frame]}
       </pre>
       <div className="min-w-0">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-saffron">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-primary">
           {active ? "Genie Planning..." : "Genie Studio Ready"}
         </p>
-        <p className="truncate font-mono text-[10px] text-ink-inverse-muted">
+        <p className="truncate font-mono text-[10px] text-ink-secondary">
           {active
             ? "Evaluating dietary & allergen DAG"
             : "Deterministic safety rules armed"}

@@ -63,7 +63,7 @@ export function LetterPortal({
           onClick={() => setIsOpen(true)}
           aria-expanded={isOpen}
           aria-controls="letter-portal-panel"
-          className="group relative inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-accent-saffron/55 bg-surface-forest-soft font-display text-3xl italic text-accent-saffron shadow-md transition-all duration-300 hover:scale-105 hover:border-accent-coral hover:bg-accent-coral hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron motion-reduce:transition-none"
+          className="group relative inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-accent-primary/55 bg-surface-card font-display text-3xl italic text-accent-primary shadow-md backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-accent-coral hover:bg-accent-coral hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary motion-reduce:transition-none"
         >
           <span aria-hidden="true">{initial}</span>
           <span className="sr-only">
@@ -72,14 +72,14 @@ export function LetterPortal({
         </button>
 
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-saffron">
+          <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-primary">
             <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>Signature Letter Portal</span>
           </p>
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="block text-left text-xs font-medium text-ink-inverse underline decoration-accent-coral/60 underline-offset-4 transition-colors hover:text-accent-saffron focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
+            className="block text-left text-xs font-medium text-ink-primary underline decoration-accent-coral/60 underline-offset-4 transition-colors hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
           >
             {featuredDish
               ? `Inspect “${featuredDish.name}” through portal`
@@ -99,14 +99,14 @@ export function LetterPortal({
             ? "circle(150% at 32px 32px)"
             : "circle(0% at 32px 32px)",
         }}
-        className={`motion-reduce:transition-none w-full overflow-hidden rounded-[1.5rem] border border-accent-saffron/45 bg-surface-forest-soft text-ink-inverse shadow-2xl transition-[clip-path,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`glass-popover motion-reduce:transition-none w-full overflow-hidden rounded-[1.5rem] border-accent-primary/40 text-ink-primary shadow-2xl transition-[clip-path,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isOpen
             ? "pointer-events-auto max-h-[540px] opacity-100"
             : "pointer-events-none max-h-0 opacity-0"
         }`}
       >
         <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-12 sm:items-center sm:p-6">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/15 bg-surface-aubergine sm:col-span-5">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border-hairline bg-surface-subtle sm:col-span-5">
             {visualPath ? (
               <Image
                 src={visualPath}
@@ -127,10 +127,10 @@ export function LetterPortal({
           <div className="min-w-0 space-y-3 sm:col-span-7">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-mauve">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-primary">
                   Portal Reveal · {locality}, {cityLabel}
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-medium text-ink-inverse">
+                <h2 className="mt-1 font-display text-2xl font-medium text-ink-primary">
                   {featuredDish ? featuredDish.name : restaurantName}
                 </h2>
               </div>
@@ -142,7 +142,7 @@ export function LetterPortal({
                   triggerRef.current?.focus();
                 }}
                 aria-label="Close signature letter portal"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-surface-aubergine text-ink-inverse transition-colors hover:border-accent-coral hover:bg-accent-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
+                className="glass-pill inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-primary transition-colors hover:border-accent-coral hover:bg-accent-coral hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -150,14 +150,14 @@ export function LetterPortal({
 
             {featuredDish ? (
               <>
-                <p className="text-sm leading-relaxed text-ink-inverse-muted">
+                <p className="text-sm leading-relaxed text-ink-secondary">
                   {featuredDish.description}
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <span className="font-mono text-sm font-semibold text-accent-saffron">
+                  <span className="font-mono text-sm font-semibold text-accent-primary">
                     {formatInr(featuredDish.pricePaise)}
                   </span>
-                  <span className="rounded-full border border-accent-mauve/40 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-accent-mauve">
+                  <span className="glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary">
                     {featuredDish.dietaryType}
                   </span>
                   <Link
@@ -171,7 +171,7 @@ export function LetterPortal({
                 </div>
               </>
             ) : (
-              <p className="text-sm leading-relaxed text-ink-inverse-muted">
+              <p className="text-sm leading-relaxed text-ink-secondary">
                 Verified restaurant profile with server-enforced dietary and
                 allergen filtering across the complete menu below.
               </p>

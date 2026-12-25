@@ -69,8 +69,8 @@ export function DishCompareTray({
               onClick={() => toggle(d.id)}
               className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-40 ${
                 active
-                  ? "border-accent-primary bg-accent-primary text-white"
-                  : "border-border-hairline bg-surface-card text-ink-primary hover:bg-surface-subtle"
+                  ? "border-accent-primary bg-accent-primary font-semibold text-[var(--theme-on-accent)]"
+                  : "glass-pill text-ink-primary hover:bg-surface-subtle"
               }`}
             >
               {active ? "✓ " : "+ "}

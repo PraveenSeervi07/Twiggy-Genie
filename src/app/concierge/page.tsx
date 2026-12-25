@@ -56,12 +56,12 @@ export default async function ConciergePage() {
         description="Ask multi-constraint dining questions. Every recommendation, tool call, and cart preview runs deterministically under your saved safety profile."
         tone="forest"
         rightSlot={
-          <div className="rounded-2xl border border-white/15 bg-black/25 px-4 py-3 text-xs text-ink-inverse-muted">
-            <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-accent-saffron">
+          <div className="glass-panel rounded-2xl px-4 py-3 text-xs text-ink-secondary">
+            <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-accent-primary">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Active guardrail
             </p>
-            <p className="mt-1 font-medium text-white">{dietText}</p>
+            <p className="mt-1 font-medium text-ink-primary">{dietText}</p>
             <p className="text-[11px]">Allergens: {allergenText}</p>
           </div>
         }

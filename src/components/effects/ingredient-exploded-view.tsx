@@ -32,7 +32,7 @@ export function IngredientExplodedView({
       title: "Culinary Base & Prep",
       badge: dish.prepMinutes ? `~${dish.prepMinutes} min` : "Prep unverified",
       detail: `${dish.name} · ${dish.dietaryLabel}`,
-      bg: "bg-surface-aubergine text-surface-canvas border-accent-mauve/30",
+      bg: "glass-card text-ink-primary border-accent-mauve/35",
     },
     {
       index: "02",
@@ -45,14 +45,14 @@ export function IngredientExplodedView({
         dish.keyIngredients.length > 0
           ? dish.keyIngredients.join(" · ")
           : "Kitchen has not listed individual ingredients.",
-      bg: "bg-surface-card text-ink-primary border-accent-coral/40",
+      bg: "glass-card text-ink-primary border-accent-coral/40",
     },
     {
       index: "03",
       title: "Allergen & Safety Boundary",
       badge: dish.allergenConfidence,
       detail: dish.allergenNote,
-      bg: "bg-surface-subtle text-ink-primary border-border-strong",
+      bg: "glass-card text-ink-primary border-border-strong",
     },
     {
       index: "04",
@@ -60,14 +60,14 @@ export function IngredientExplodedView({
       badge: `${dish.transparencyScore}/100`,
       detail:
         "Metadata completeness score only — never a substitute for allergen verification.",
-      bg: "bg-[#2C1A2C] text-accent-saffron border-accent-saffron/35",
+      bg: "glass-panel text-accent-primary border-accent-primary/35",
     },
   ] as const;
 
   return (
     <div
       data-cursor="dish"
-      className="rounded-3xl border border-border-hairline bg-surface-card p-6 shadow-[0_14px_34px_-18px_rgba(33,19,33,0.18)]"
+      className="glass-card rounded-3xl p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-hairline pb-4">
         <div className="space-y-1">
@@ -83,7 +83,7 @@ export function IngredientExplodedView({
           type="button"
           aria-pressed={exploded}
           onClick={handleToggleExplode}
-          className="relative inline-flex min-h-10 items-center gap-1.5 overflow-visible rounded-full border border-border-strong bg-surface-canvas px-4 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-accent-coral hover:bg-surface-subtle"
+          className="relative inline-flex min-h-10 items-center gap-1.5 overflow-visible rounded-full border border-border-strong bg-surface-subtle px-4 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-accent-saffron/60 hover:text-accent-saffron"
         >
           <Sparkles className="h-3.5 w-3.5 text-accent-coral" aria-hidden="true" />
           {exploded ? "Collapse 2D Stack" : "Explode Layers"}

@@ -25,7 +25,7 @@ export function DietaryBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border border-diet-jain/30 bg-diet-jain/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-diet-jain",
+          "inline-flex items-center gap-1.5 rounded-full border border-diet-jain/40 bg-diet-jain/12 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-diet-jain",
           className,
         )}
       >
@@ -39,7 +39,7 @@ export function DietaryBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border border-diet-veg/30 bg-diet-veg/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-diet-veg",
+          "inline-flex items-center gap-1.5 rounded-full border border-diet-veg/40 bg-diet-veg/12 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-diet-veg",
           className,
         )}
       >
@@ -53,7 +53,7 @@ export function DietaryBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border border-diet-egg/35 bg-safety-warn-bg px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-safety-warn",
+          "inline-flex items-center gap-1.5 rounded-full border border-diet-egg/40 bg-safety-warn-bg px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-diet-egg",
           className,
         )}
       >
@@ -66,7 +66,7 @@ export function DietaryBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-diet-nonveg/30 bg-diet-nonveg/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-diet-nonveg",
+        "inline-flex items-center gap-1.5 rounded-full border border-diet-nonveg/40 bg-diet-nonveg/12 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-diet-nonveg",
         className,
       )}
     >
@@ -87,7 +87,7 @@ export function AllergenConfidenceBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full border border-accent-primary/25 bg-accent-primary/8 px-2.5 py-0.5 text-[11px] font-medium text-accent-primary",
+          "inline-flex items-center gap-1 rounded-full border border-accent-saffron/35 bg-accent-saffron/12 px-2.5 py-0.5 text-[11px] font-medium text-accent-saffron",
           className,
         )}
       >
@@ -114,7 +114,7 @@ export function AllergenConfidenceBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-accent-warm/40 bg-safety-warn-bg px-2.5 py-0.5 text-[11px] font-semibold text-safety-warn",
+        "inline-flex items-center gap-1 rounded-full border border-accent-warm/45 bg-safety-warn-bg px-2.5 py-0.5 text-[11px] font-semibold text-safety-warn",
         className,
       )}
     >

@@ -102,7 +102,7 @@ export function ReliabilityDashboardClient() {
             type="button"
             disabled={running}
             onClick={() => void handleRunSuite()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent-coral px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-terracotta disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent-primary px-5 py-2 text-sm font-semibold text-[var(--theme-on-accent)] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             <Play className="h-4 w-4" />
             {running ? "Running suite…" : "Run Evaluation Suite"}
@@ -136,11 +136,11 @@ export function ReliabilityDashboardClient() {
         ) : (
           <div className="mt-6 space-y-4">
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border-hairline bg-surface-aubergine p-4 text-surface-canvas">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-accent-mauve">
+              <div className="glass-panel rounded-xl p-4 text-ink-primary">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
                   Pass Rate
                 </p>
-                <p className="mt-1 font-display text-2xl font-medium text-accent-saffron">
+                <p className="mt-1 font-display text-2xl font-medium text-accent-primary">
                   {latest.passRate}%
                 </p>
               </div>

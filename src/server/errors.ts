@@ -83,6 +83,23 @@ export function redactSensitiveString(value: string): string {
     .replace(/hv_[A-Za-z0-9._~+/=-]+/g, "hv_[REDACTED]");
 }
 
+export function extractSafeErrorInfo(error: unknown): {
+  errorName: string;
+  errorCode?: string;
+} {
+  const errorName = error instanceof Error ? error.name : typeof error;
+  const rawCode =
+    typeof error === "object" && error !== null
+      ? ((error as { code?: unknown }).code ??
+          (error as { errorCode?: unknown }).errorCode)
+      : undefined;
+  const errorCode = typeof rawCode === "string" ? rawCode : undefined;
+  return {
+    errorName,
+    ...(errorCode ? { errorCode } : {}),
+  };
+}
+
 export function toErrorResponse(
   error: unknown,
   requestId: string = createRequestId(),
@@ -102,17 +119,24 @@ export function toErrorResponse(
     });
   }
 
-  // Detect Prisma / SQLite database connectivity or missing-schema failures without leaking internals.
-  const errName = error instanceof Error ? error.name : typeof error;
+  // Detect Prisma / PostgreSQL database connectivity or missing-schema failures without leaking internals.
+  const { errorName: errName, errorCode: errCode } = extractSafeErrorInfo(error);
   const errMsg = error instanceof Error ? error.message : "";
   const isDbUnavailable =
     errName === "PrismaClientInitializationError" ||
     errName === "PrismaClientRustPanicError" ||
-    /P2021|P2022|P1001|P1003|readonly database|unable to open database|no such table/i.test(
+    /^(P1000|P1001|P1002|P1003|P1008|P1012|P1017|P2021|P2022|P2024)$/.test(
+      errCode ?? "",
+    ) ||
+    /P2021|P2022|P1000|P1001|P1002|P1003|P1008|P1017|P2024|readonly database|unable to open database|no such table/i.test(
       errMsg,
     );
 
-  console.error("[api_error]", { requestId, errorName: errName });
+  console.error("[api_error]", {
+    requestId,
+    errorName: errName,
+    ...(errCode ? { errorCode: errCode } : {}),
+  });
 
   if (isDbUnavailable) {
     return NextResponse.json<ErrorEnvelope>(

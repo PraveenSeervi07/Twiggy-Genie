@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/db";
 import { getAiMode } from "@/server/env";
+import { extractSafeErrorInfo } from "@/server/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,8 @@ export async function GET(): Promise<NextResponse> {
       },
       { status: 200 },
     );
-  } catch {
+  } catch (error) {
+    console.error("[health_check_failed]", extractSafeErrorInfo(error));
     return NextResponse.json(
       {
         status: "degraded",

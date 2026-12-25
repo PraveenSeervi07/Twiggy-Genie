@@ -97,8 +97,8 @@ export function CompareClient({
                   onClick={() => toggleDish(d.id)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 ${
                     active
-                      ? "border-accent-coral bg-accent-coral text-white"
-                      : "border-border-hairline bg-surface-canvas text-ink-primary hover:bg-surface-subtle"
+                      ? "border-accent-primary bg-accent-primary font-semibold text-[var(--theme-on-accent)]"
+                      : "glass-pill text-ink-primary hover:bg-surface-subtle"
                   }`}
                 >
                   {active ? "✓ " : "+ "}
@@ -164,7 +164,7 @@ export function CompareClient({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         {isBest ? (
-                          <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-accent-coral px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                          <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-accent-primary px-2.5 py-0.5 text-[11px] font-semibold text-[var(--theme-on-accent)]">
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                             Best Safe Match
                           </span>
