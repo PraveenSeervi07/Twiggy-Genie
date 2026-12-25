@@ -49,11 +49,11 @@ export function PhotoTunnel() {
   return (
     <section
       aria-label="3D photo tunnel kitchen gallery"
-      className="rounded-3xl border border-border-hairline bg-surface-aubergine p-6 text-ink-inverse shadow-xl sm:p-8"
+      className="rounded-3xl border border-white/12 bg-[#151018] p-6 text-[#F7F1E8] shadow-xl sm:p-8"
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-saffron">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#F1C75B]">
             Photo Tunnel · Depth Perspective
           </p>
           <h2 className="mt-1 font-display text-2xl font-medium text-white">
@@ -66,7 +66,7 @@ export function PhotoTunnel() {
             type="button"
             onClick={() => move(-1)}
             aria-label="Step back in photo tunnel"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-surface-forest-soft text-white hover:border-accent-saffron hover:text-accent-saffron"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/8 text-white backdrop-blur-md hover:border-[#F1C75B] hover:text-[#F1C75B]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -74,7 +74,7 @@ export function PhotoTunnel() {
             type="button"
             onClick={() => move(1)}
             aria-label="Step forward in photo tunnel"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-surface-forest-soft text-white hover:border-accent-saffron hover:text-accent-saffron"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/8 text-white backdrop-blur-md hover:border-[#F1C75B] hover:text-[#F1C75B]"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -95,7 +95,7 @@ export function PhotoTunnel() {
                 opacity,
                 zIndex: count - offset,
               }}
-              className="absolute left-1/2 top-1/2 aspect-[16/10] w-[78%] max-w-md overflow-hidden rounded-2xl border border-accent-saffron/45 shadow-2xl transition-all duration-500 ease-out motion-reduce:transition-none"
+              className="absolute left-1/2 top-1/2 aspect-[16/10] w-[78%] max-w-md overflow-hidden rounded-2xl border border-[#F1C75B]/45 shadow-2xl transition-all duration-500 ease-out motion-reduce:transition-none"
             >
               <Image
                 src={frame.imagePath}
@@ -112,7 +112,7 @@ export function PhotoTunnel() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="font-display text-lg text-white">
           {current.name}{" "}
-          <span className="font-mono text-xs uppercase tracking-wider text-accent-saffron">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#F1C75B]">
             · {current.city}
           </span>
         </p>

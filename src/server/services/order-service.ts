@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/server/db";
+import { INTERACTIVE_TX_OPTIONS, prisma } from "@/server/db";
 import { AppError } from "@/server/errors";
 import { generateOpaqueToken, sha256Hex } from "@/server/auth/tokens";
 import {
@@ -267,7 +267,7 @@ export async function previewOrder(
         expiresAt,
       },
     });
-  });
+  }, INTERACTIVE_TX_OPTIONS);
 
   await recordAuditEvent({
     userId,
@@ -720,7 +720,7 @@ export async function placeOrder(
       });
 
       return mapOrderRecord(order);
-    });
+    }, INTERACTIVE_TX_OPTIONS);
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -864,7 +864,7 @@ export async function cancelOrder(
     });
 
     return existing.id;
-  });
+  }, INTERACTIVE_TX_OPTIONS);
 
   await recordAuditEvent({
     userId,
@@ -929,7 +929,7 @@ export async function advanceOrderStatusDemo(
     });
 
     return existing.id;
-  });
+  }, INTERACTIVE_TX_OPTIONS);
 
   await recordAuditEvent({
     userId,

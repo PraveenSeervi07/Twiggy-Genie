@@ -54,6 +54,7 @@ export const restaurantQuerySchema = z.object({
   dietaryType: z.enum(DIETARY_TYPES).optional(),
   excludeAllergens: excludeAllergensParam,
   maxPriceInr: optionalPositiveNumber,
+  sortBy: z.enum(["rating", "prep_asc", "price_asc", "safe_desc"]).optional(),
   limit: z
     .preprocess((value) => {
       if (value === undefined || value === null || value === "") return 12;

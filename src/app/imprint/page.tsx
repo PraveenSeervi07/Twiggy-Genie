@@ -14,7 +14,7 @@ export default function ImprintPage() {
       <EditorialPageBanner
         eyebrow="Governance, Provenance & Architecture"
         title="Imprint &amp; Transparency Notice"
-        description="Official project disclosure, deterministic food-safety scope, and environment persistence documentation for Twiggy Genie."
+        description="Official project disclosure, deterministic food-safety scope, and PostgreSQL persistence documentation for Twiggy Genie."
         tone="linen"
         maxWidth="max-w-5xl"
       />
@@ -33,9 +33,10 @@ export default function ImprintPage() {
               delivery platform.
             </p>
             <p>
-              All 18 kitchens across Bengaluru, Mumbai, Delhi, Hyderabad,
-              Chennai, and Pune are curated seeded dataset entries stored in
-              Prisma and validated deterministically on the server.
+              Kitchen and dish entries across Bengaluru, Mumbai, Delhi,
+              Hyderabad, Chennai, and Pune are curated seeded dataset records
+              stored in PostgreSQL via Prisma and validated deterministically on
+              the server.
             </p>
           </CardContent>
         </Card>
@@ -60,21 +61,21 @@ export default function ImprintPage() {
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2">
+        <Card className="glass-panel md:col-span-2">
           <CardHeader>
             <CardTitle>Persistence &amp; Runtime Modes</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm leading-relaxed text-ink-secondary">
             <p>
-              By default, local development uses SQLite via{" "}
-              <code className="font-mono text-xs text-ink-primary">DATABASE_URL=&quot;file:./dev.db&quot;</code>.
-              In ephemeral serverless runtimes (such as Vercel without an external
-              database configured), write operations (registration, login sessions,
-              carts, and orders) require provisioning a hosted persistent database
-              plus matching{" "}
-              <code className="font-mono text-xs text-ink-primary">APP_ORIGIN</code>{" "}
-              and optional{" "}
-              <code className="font-mono text-xs text-ink-primary">GEMINI_API_KEY</code>.
+              Twiggy Genie uses PostgreSQL via Prisma (<code className="font-mono text-xs text-accent-saffron">DATABASE_URL</code>{" "}
+              for pooled runtime traffic and{" "}
+              <code className="font-mono text-xs text-accent-saffron">DIRECT_URL</code>{" "}
+              for schema migrations), alongside{" "}
+              <code className="font-mono text-xs text-accent-saffron">APP_ORIGIN</code>{" "}
+              for same-origin CSRF enforcement and optional{" "}
+              <code className="font-mono text-xs text-accent-saffron">GEMINI_API_KEY</code>{" "}
+              for live Gemini streaming (automatically falling back to
+              deterministic local concierge tools when absent or unavailable).
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
@@ -82,6 +83,12 @@ export default function ImprintPage() {
                 className={buttonVariants({ variant: "primary", size: "sm" })}
               >
                 Explore Discover
+              </Link>
+              <Link
+                href="/atlas"
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
+              >
+                Open Regional Atlas
               </Link>
               <Link
                 href="/reliability"

@@ -23,8 +23,8 @@ const STORY_CHAPTERS: readonly StoryChapter[] = [
     step: "01",
     phaseLabel: "Discover · Source",
     title: "Discover kitchens across six Indian cities",
-    leftNote: "18 curated kitchens mapped across Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune.",
-    rightNote: "Filter by prep time, open status, and maximum dish price in integer INR.",
+    leftNote: "Curated kitchens mapped across Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, and Pune.",
+    rightNote: "Filter by prep time, open status, cuisine, and maximum dish price in integer INR.",
     imagePath: "/images/restaurants/sattvic-bistro-indiranagar.jpg",
     imageAlt: "Sattvic Bistro sunlit South Indian dining spread in Bengaluru",
     cityTag: "Bengaluru · Indiranagar",
@@ -112,11 +112,10 @@ export function RailCrestStory() {
     <section
       ref={containerRef}
       aria-label="Culinary storytelling journey"
-      className="blueprint-surface-dark relative min-h-[155vh] border-b border-[#382138] bg-surface-aubergine text-surface-canvas lg:min-h-[210vh]"
+      className="blueprint-surface-dark relative min-h-[145vh] border-b border-border-hairline bg-surface-aubergine text-ink-primary lg:min-h-[190vh]"
     >
-      <div className="sticky top-[4.25rem] mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-8 sm:px-6 lg:top-[4.5rem] lg:min-h-[calc(100vh-4.5rem)] lg:px-10 lg:py-12">
-        {/* Top Progression Bar (Stone Mill style beats) */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+      <div className="sticky top-[4.5rem] mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-8 sm:px-6 lg:min-h-[calc(100vh-4.5rem)] lg:px-10 lg:py-12">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border-hairline pb-4">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-saffron">
             <Sparkles className="h-3.5 w-3.5 text-accent-coral" aria-hidden="true" />
             <span>Discover → Verify → Compare → Confirm</span>
@@ -138,8 +137,8 @@ export function RailCrestStory() {
                   onClick={() => setActiveIdx(idx)}
                   className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
                     isActive
-                      ? "border-accent-saffron bg-accent-saffron font-semibold text-surface-aubergine"
-                      : "border-white/20 bg-white/5 text-ink-inverse-muted hover:border-accent-coral hover:text-white"
+                      ? "border-accent-primary bg-accent-primary font-semibold text-[var(--theme-on-accent)]"
+                      : "glass-pill text-ink-secondary hover:border-accent-primary/50 hover:text-ink-primary"
                   }`}
                 >
                   {ch.step} · {ch.phaseLabel.split(" · ")[0]}
@@ -149,17 +148,15 @@ export function RailCrestStory() {
           </div>
         </div>
 
-        {/* Rail Crest Mirrored 3-Column Sticky Stage */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* Left Editorial Pillar */}
           <div className="min-w-0 space-y-4 lg:col-span-3">
             <span className="font-mono text-xs text-accent-coral">
               CHAPTER {current.step}
             </span>
-            <h2 className="font-display text-2xl font-medium leading-tight text-white sm:text-3xl">
+            <h2 className="font-display text-2xl font-medium leading-tight text-ink-primary sm:text-3xl">
               {current.title}
             </h2>
-            <div className="rounded-2xl border border-white/15 bg-surface-aubergine-deep/80 p-4 text-xs leading-relaxed text-ink-inverse-muted">
+            <div className="glass-panel rounded-2xl p-4 text-xs leading-relaxed text-ink-secondary">
               <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-accent-saffron">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Food Intelligence
@@ -168,11 +165,10 @@ export function RailCrestStory() {
             </div>
           </div>
 
-          {/* Central Sticky Photography Visual */}
           <div className="min-w-0 lg:col-span-6">
             <div
               data-cursor="dish"
-              className="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border border-white/20 bg-surface-aubergine-deep shadow-[0_28px_64px_-22px_rgba(0,0,0,0.75)]"
+              className="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border border-white/15 bg-surface-aubergine-deep shadow-[0_28px_64px_-22px_rgba(0,0,0,0.85)]"
             >
               {STORY_CHAPTERS.map((ch, idx) => (
                 <Image
@@ -190,36 +186,35 @@ export function RailCrestStory() {
               ))}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#150B15]/85 via-transparent to-[#150B15]/25"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09070B]/88 via-transparent to-[#09070B]/25"
               />
               <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#150B15]/85 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-accent-saffron">
+                <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-accent-saffron">
                   <Compass className="h-3 w-3 text-accent-coral" aria-hidden="true" />
                   {current.cityTag}
                 </span>
-                <span className="rounded-full bg-accent-coral px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                <span className="rounded-full bg-accent-terracotta px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
                   {current.phaseLabel}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right Mirrored Pillar */}
           <div className="min-w-0 space-y-4 lg:col-span-3">
-            <div className="rounded-2xl border border-white/15 bg-surface-aubergine-deep/80 p-4 text-xs leading-relaxed text-ink-inverse-muted">
+            <div className="glass-panel rounded-2xl p-4 text-xs leading-relaxed text-ink-secondary">
               <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-accent-coral">
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                 Deterministic Guarantee
               </p>
               <p>{current.rightNote}</p>
             </div>
-            <div className="flex items-center gap-2 text-xs text-ink-inverse-muted">
+            <div className="flex items-center gap-2 text-xs text-ink-secondary">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-accent-saffron" aria-hidden="true" />
               <span>Real catalog metadata · zero fabricated claims</span>
             </div>
             <Link
               href={current.ctaHref}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-coral px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-sm font-semibold text-[var(--theme-on-accent)] transition-opacity hover:opacity-90"
             >
               <span>{current.ctaLabel}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

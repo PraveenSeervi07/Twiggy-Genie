@@ -40,6 +40,24 @@ export function CartClient({ initialCart }: { initialCart: CartDto }) {
   const [unknownAckChecked, setUnknownAckChecked] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (!preview) {
+      setSecondsLeft(null);
+      return;
+    }
+    const updateRemaining = () => {
+      const remaining = Math.max(
+        0,
+        Math.floor((new Date(preview.expiresAt).getTime() - Date.now()) / 1000),
+      );
+      setSecondsLeft(remaining);
+    };
+    updateRemaining();
+    const timer = window.setInterval(updateRemaining, 1000);
+    return () => window.clearInterval(timer);
+  }, [preview]);
 
   const resetPreview = () => {
     setPreview(null);
@@ -201,9 +219,17 @@ export function CartClient({ initialCart }: { initialCart: CartDto }) {
     );
   }
 
+  const previewExpired = secondsLeft !== null && secondsLeft <= 0;
   const canPlaceOrder =
     Boolean(preview) &&
+    !previewExpired &&
     (!preview?.requiresHighValueConfirmation || Boolean(highValueToken));
+
+  const formatCountdown = (totalSeconds: number) => {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
 
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
@@ -308,7 +334,7 @@ export function CartClient({ initialCart }: { initialCart: CartDto }) {
 
       {/* Right column: Ledger & Confirmation Gate */}
       <div className="space-y-4 lg:col-span-5">
-        <Card>
+        <Card className="glass-panel">
           <CardHeader>
             <CardTitle>Order Ledger &amp; Confirmation</CardTitle>
             <CardDescription>
@@ -324,6 +350,26 @@ export function CartClient({ initialCart }: { initialCart: CartDto }) {
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{error}</span>
+              </div>
+            ) : null}
+
+            {cart.hasUnsafeItems ? (
+              <div
+                role="alert"
+                className="rounded-xl border border-safety-block/35 bg-safety-block-bg p-3.5 text-xs text-safety-block"
+              >
+                <p className="flex items-center gap-1.5 font-semibold">
+                  <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Blocked by your dietary or allergen profile</span>
+                </p>
+                <p className="mt-1">
+                  One or more cart items violate your active safety rules.
+                  Remove the flagged item or update your{" "}
+                  <Link href="/preferences" className="underline">
+                    Preferences
+                  </Link>{" "}
+                  before generating an order preview.
+                </p>
               </div>
             ) : null}
 
@@ -411,14 +457,26 @@ export function CartClient({ initialCart }: { initialCart: CartDto }) {
             </Button>
 
             {preview ? (
-              <div className="space-y-4 rounded-xl border border-accent-primary/30 bg-surface-canvas p-4">
+              <div className="space-y-4 rounded-xl border border-accent-saffron/35 bg-surface-canvas p-4">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-accent-primary">
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-medium ${
+                      previewExpired ? "text-safety-block" : "text-accent-saffron"
+                    }`}
+                  >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    <span>Preview active (10m TTL)</span>
+                    <span>
+                      {previewExpired
+                        ? "Preview expired — regenerate above"
+                        : "Preview active (10m TTL)"}
+                    </span>
                   </span>
                   <span className="font-mono text-ink-secondary">
-                    Expires {new Date(preview.expiresAt).toLocaleTimeString()}
+                    {secondsLeft !== null
+                      ? previewExpired
+                        ? "00:00"
+                        : `${formatCountdown(secondsLeft)} left`
+                      : new Date(preview.expiresAt).toLocaleTimeString()}
                   </span>
                 </div>
 

@@ -41,7 +41,7 @@ export function ConciergeCardView({ card }: { card: ConciergeCard }) {
                   <DietaryBadge type={item.dietaryType} />
                   <AllergenConfidenceBadge confidence={item.allergenConfidence} />
                 </div>
-                <span className="rounded-full bg-accent-primary px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+                <span className="rounded-full bg-accent-primary px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--theme-on-accent)]">
                   {item.matchScore}/100
                 </span>
               </div>

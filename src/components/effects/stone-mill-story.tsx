@@ -112,12 +112,12 @@ export function StoneMillStory() {
     <section
       ref={sectionRef}
       aria-label="Culinary craft scroll story: Grind, Pour, Sip, Discover"
-      className="relative min-h-[150vh] border-b border-border-hairline bg-surface-subtle lg:min-h-[190vh]"
+      className="relative min-h-[140vh] border-b border-border-hairline bg-surface-forest lg:min-h-[180vh]"
     >
-      <div className="sticky top-[4.25rem] mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-8 sm:px-6 lg:top-[4.5rem] lg:min-h-[calc(100vh-4.5rem)] lg:px-10 lg:py-12">
+      <div className="sticky top-[4.5rem] mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-8 sm:px-6 lg:min-h-[calc(100vh-4.5rem)] lg:px-10 lg:py-12">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-saffron">
               Craft Progression · Grind → Pour → Sip → Discover
             </p>
             <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-ink-primary sm:text-4xl">
@@ -130,16 +130,14 @@ export function StoneMillStory() {
           </span>
         </div>
 
-        {/* Continuous scroll progress track */}
         <div className="mb-8 h-1.5 w-full overflow-hidden rounded-full bg-border-hairline">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-surface-aubergine via-accent-coral to-accent-saffron transition-[width] duration-150 motion-reduce:transition-none"
+            className="h-full rounded-full bg-gradient-to-r from-accent-coral via-accent-primary to-accent-saffron transition-[width] duration-150 motion-reduce:transition-none"
             style={{ width: `${Math.max(6, Math.round(progress * 100))}%` }}
           />
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-          {/* 4-stage interactive beat list */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
             {CRAFT_STAGES.map((stage, idx) => {
               const isCurrent = idx === activeIdx;
@@ -153,14 +151,14 @@ export function StoneMillStory() {
                   aria-pressed={isCurrent}
                   className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
                     isCurrent
-                      ? "border-accent-coral bg-surface-aubergine text-ink-inverse shadow-md"
-                      : "border-border-hairline bg-surface-card text-ink-primary hover:border-accent-coral/50"
+                      ? "glass-panel border-accent-saffron/60 text-ink-primary"
+                      : "border-border-hairline bg-surface-card/75 text-ink-secondary hover:border-accent-saffron/35 hover:text-ink-primary"
                   }`}
                 >
                   <span
                     className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                       isCurrent
-                        ? "bg-accent-coral text-white"
+                        ? "bg-accent-primary text-[var(--theme-on-accent)]"
                         : "bg-surface-subtle text-accent-coral"
                     }`}
                   >
@@ -174,7 +172,7 @@ export function StoneMillStory() {
                     >
                       {stage.step} · {stage.verb}
                     </p>
-                    <p className="mt-0.5 font-display text-lg font-medium leading-snug">
+                    <p className="mt-0.5 font-display text-lg font-medium leading-snug text-ink-primary">
                       {stage.title}
                     </p>
                   </div>
@@ -183,9 +181,8 @@ export function StoneMillStory() {
             })}
           </div>
 
-          {/* Right visual frame */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-3xl border border-border-hairline bg-surface-card shadow-lg">
+            <div className="glass-card overflow-hidden rounded-3xl">
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-aubergine">
                 {CRAFT_STAGES.map((stage, idx) => (
                   <Image
@@ -201,7 +198,7 @@ export function StoneMillStory() {
                     }`}
                   />
                 ))}
-                <span className="absolute left-4 top-4 rounded-full bg-surface-aubergine/90 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-saffron">
+                <span className="glass-pill absolute left-4 top-4 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-saffron">
                   {activeStage.meta}
                 </span>
               </div>
@@ -211,7 +208,7 @@ export function StoneMillStory() {
                 </p>
                 <Link
                   href="/discover"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent-coral px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-sm font-semibold text-[var(--theme-on-accent)] transition-opacity hover:opacity-90"
                 >
                   <span>Discover Now</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

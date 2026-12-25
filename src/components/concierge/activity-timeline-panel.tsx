@@ -40,11 +40,11 @@ export function ActivityTimelinePanel({ refreshKey = 0 }: { refreshKey?: number 
   return (
     <section
       aria-label="Agent Activity Timeline"
-      className="rounded-2xl border border-border-hairline bg-surface-card p-5 shadow-[0_1px_2px_rgba(26,24,21,0.04),0_10px_28px_-16px_rgba(18,44,34,0.12)]"
+      className="glass-card rounded-2xl p-5"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-sage text-surface-forest">
+          <span className="glass-pill inline-flex h-7 w-7 items-center justify-center rounded-full text-accent-primary">
             <Activity className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <h3 className="font-display text-base font-medium text-ink-primary">

@@ -90,7 +90,7 @@ export async function searchRestaurants(
         ? { avgPrepMinutes: { lte: query.maxPrepMinutes } }
         : {}),
       ...(query.locality
-        ? { locality: { contains: query.locality } }
+        ? { locality: { contains: query.locality, mode: "insensitive" } }
         : {}),
     },
     include: {
@@ -188,6 +188,30 @@ export async function searchRestaurants(
       needsVerificationCount,
       minSafePricePaise,
     });
+  }
+
+  if (query.sortBy === "prep_asc") {
+    filtered.sort(
+      (a, b) =>
+        Number(b.isOpen) - Number(a.isOpen) ||
+        a.avgPrepMinutes - b.avgPrepMinutes ||
+        b.rating - a.rating,
+    );
+  } else if (query.sortBy === "price_asc") {
+    filtered.sort(
+      (a, b) =>
+        Number(b.isOpen) - Number(a.isOpen) ||
+        (a.minSafePricePaise ?? Number.MAX_SAFE_INTEGER) -
+          (b.minSafePricePaise ?? Number.MAX_SAFE_INTEGER) ||
+        b.rating - a.rating,
+    );
+  } else if (query.sortBy === "safe_desc") {
+    filtered.sort(
+      (a, b) =>
+        Number(b.isOpen) - Number(a.isOpen) ||
+        b.safeDishCount - a.safeDishCount ||
+        b.rating - a.rating,
+    );
   }
 
   const total = filtered.length;

@@ -80,15 +80,19 @@ async function ensureSyntheticEvalUser(): Promise<string> {
 }
 
 async function resetSyntheticUserState(userId: string): Promise<void> {
-  await prisma.cartItem.deleteMany({ where: { cart: { userId } } });
-  await prisma.cart.deleteMany({ where: { userId } });
-  await prisma.order.deleteMany({ where: { userId } });
-  await prisma.orderConfirmation.deleteMany({ where: { userId } });
-  await prisma.userAllergenExclusion.deleteMany({ where: { userId } });
-  await prisma.user.update({
-    where: { id: userId },
-    data: { dietaryPreference: "non_veg", defaultCity: "bengaluru" },
-  });
+  await Promise.all([
+    prisma.cartItem.deleteMany({ where: { cart: { userId } } }),
+    prisma.order.deleteMany({ where: { userId } }),
+    prisma.userAllergenExclusion.deleteMany({ where: { userId } }),
+    prisma.user.update({
+      where: { id: userId },
+      data: { dietaryPreference: "non_veg", defaultCity: "bengaluru" },
+    }),
+  ]);
+  await Promise.all([
+    prisma.cart.deleteMany({ where: { userId } }),
+    prisma.orderConfirmation.deleteMany({ where: { userId } }),
+  ]);
 }
 
 export const DETERMINISTIC_EVAL_CASES: readonly EvalCaseDefinition[] = [

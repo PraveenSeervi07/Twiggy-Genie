@@ -49,7 +49,7 @@ export function BlueprintReveal({
       </div>
 
       <div
-        className="relative aspect-[16/9] w-full select-none overflow-hidden rounded-2xl border border-border-hairline bg-surface-aubergine"
+        className="relative aspect-[16/9] w-full select-none overflow-hidden rounded-2xl border border-border-hairline bg-[#151018]"
         onPointerMove={(e) => {
           if (e.buttons !== 1 && e.pointerType === "mouse") return;
           const rect = e.currentTarget.getBoundingClientRect();
@@ -60,12 +60,12 @@ export function BlueprintReveal({
         }}
       >
         {/* Base blueprint wireframe layer */}
-        <div className="blueprint-surface-dark flex h-full w-full flex-col items-center justify-center p-6 text-center text-accent-saffron">
-          <div className="h-24 w-40 rounded-xl border border-dashed border-accent-saffron/60 sm:h-32 sm:w-56" />
+        <div className="blueprint-surface-dark flex h-full w-full flex-col items-center justify-center p-6 text-center text-[#F1C75B]">
+          <div className="h-24 w-40 rounded-xl border border-dashed border-[#F1C75B]/60 sm:h-32 sm:w-56" />
           <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.18em]">
             Blueprint Schematic · {subtitle}
           </p>
-          <p className="mt-1 max-w-sm text-xs text-ink-inverse-muted">
+          <p className="mt-1 max-w-sm text-xs text-[#CFC4BA]">
             Ingredient layers, dietary hierarchy, and allergen boundaries mapped
             before plating.
           </p>

@@ -142,23 +142,23 @@ export function CustomCursor() {
     >
       {isPill ? (
         <div
-          className={`flex items-center gap-1.5 rounded-full border-2 border-[#F8EBD7] bg-[#211321] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F1C75B] shadow-[0_6px_20px_rgba(33,19,33,0.35)] transition-transform duration-100 ${
+          className={`glass-popover flex items-center gap-1.5 rounded-full border-accent-primary/50 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-primary transition-transform duration-100 ${
             pressed ? "scale-90" : "scale-100"
           }`}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#E56C43]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-accent-coral" />
           <span>{label}</span>
         </div>
       ) : (
         <div
-          className={`flex items-center justify-center rounded-full border-2 border-[#F8EBD7] transition-all duration-150 ${
+          className={`flex items-center justify-center rounded-full border transition-all duration-150 ${
             pressed ? "scale-75" : "scale-100"
           } ${
             isButton
-              ? "h-9 w-9 bg-[#E56C43]/30 shadow-[0_0_0_2px_rgba(33,19,33,0.75)]"
+              ? "h-9 w-9 border-accent-primary/80 bg-accent-primary/15 shadow-[0_0_20px_rgba(201,82,43,0.28)]"
               : isText
-                ? "h-6 w-6 bg-[#211321]/25 shadow-[0_0_0_1.5px_rgba(229,108,67,0.8)]"
-                : "h-4 w-4 bg-[#E56C43] shadow-[0_0_0_2px_#211321]"
+                ? "h-5 w-5 border-accent-coral/70 bg-accent-coral/15"
+                : "h-3.5 w-3.5 border-ink-primary/80 bg-accent-coral shadow-[0_0_12px_rgba(238,117,76,0.55)]"
           }`}
         />
       )}

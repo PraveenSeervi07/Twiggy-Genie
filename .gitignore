@@ -22,3 +22,8 @@ tests/**/*.db*
 
 # OS
 .DS_Store
+
+# Local SQLite databases and backups
+prisma/dev.db
+prisma/dev.db-*
+prisma/dev.db.backup-*

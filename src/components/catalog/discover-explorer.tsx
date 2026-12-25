@@ -3,7 +3,14 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AlertTriangle, Clock, Leaf, Search, Star } from "lucide-react";
+import {
+  AlertTriangle,
+  Clock,
+  Leaf,
+  RotateCcw,
+  Search,
+  Star,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,9 +31,12 @@ import { EditorialPlaceholder } from "./editorial-placeholder";
 
 const BUDGET_PRESETS = [250, 450, 800] as const;
 
+type SortOption = "rating" | "prep_asc" | "price_asc" | "safe_desc";
+
 export interface DiscoverExplorerProps {
   initialData: RestaurantSearchResult;
   initialCity?: City | null;
+  initialQuery?: string;
   initialDietary?: DietaryType | null;
   initialAllergens?: Allergen[];
   initialBudgetInr?: number | null;
@@ -35,12 +45,14 @@ export interface DiscoverExplorerProps {
 export function DiscoverExplorer({
   initialData,
   initialCity = null,
+  initialQuery = "",
   initialDietary = null,
   initialAllergens = [],
   initialBudgetInr = null,
 }: DiscoverExplorerProps) {
   const [city, setCity] = React.useState<City | "">(initialCity ?? "");
-  const [query, setQuery] = React.useState("");
+  const [query, setQuery] = React.useState(initialQuery);
+  const [cuisine, setCuisine] = React.useState("");
   const [dietaryType, setDietaryType] = React.useState<DietaryType | "">(
     initialDietary ?? "",
   );
@@ -50,6 +62,8 @@ export function DiscoverExplorer({
   const [maxPriceInr, setMaxPriceInr] = React.useState<number | "">(
     initialBudgetInr ?? "",
   );
+  const [maxPrepMinutes, setMaxPrepMinutes] = React.useState<number | "">("");
+  const [sortBy, setSortBy] = React.useState<SortOption>("rating");
   const [openOnly, setOpenOnly] = React.useState(false);
   const [offset, setOffset] = React.useState(0);
 
@@ -67,6 +81,19 @@ export function DiscoverExplorer({
     );
   };
 
+  const resetFilters = () => {
+    setOffset(0);
+    setCity("");
+    setQuery("");
+    setCuisine("");
+    setDietaryType("");
+    setExcludeAllergens([]);
+    setMaxPriceInr("");
+    setMaxPrepMinutes("");
+    setSortBy("rating");
+    setOpenOnly(false);
+  };
+
   React.useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -82,12 +109,19 @@ export function DiscoverExplorer({
         const params = new URLSearchParams();
         if (city) params.set("city", city);
         if (query.trim()) params.set("q", query.trim());
+        if (cuisine.trim()) params.set("cuisine", cuisine.trim());
         if (dietaryType) params.set("dietaryType", dietaryType);
         if (excludeAllergens.length > 0) {
           params.set("excludeAllergens", excludeAllergens.join(","));
         }
         if (maxPriceInr !== "" && Number(maxPriceInr) > 0) {
           params.set("maxPriceInr", String(maxPriceInr));
+        }
+        if (maxPrepMinutes !== "" && Number(maxPrepMinutes) >= 5) {
+          params.set("maxPrepMinutes", String(maxPrepMinutes));
+        }
+        if (sortBy !== "rating") {
+          params.set("sortBy", sortBy);
         }
         if (openOnly) params.set("openOnly", "true");
         params.set("limit", "12");
@@ -114,16 +148,37 @@ export function DiscoverExplorer({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [city, query, dietaryType, excludeAllergens, maxPriceInr, openOnly, offset]);
+  }, [
+    city,
+    query,
+    cuisine,
+    dietaryType,
+    excludeAllergens,
+    maxPriceInr,
+    maxPrepMinutes,
+    sortBy,
+    openOnly,
+    offset,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(data.total / data.limit));
   const currentPage = Math.floor(data.offset / data.limit) + 1;
 
   return (
     <div className="space-y-8">
-      {/* Filter Tray */}
-      <Card className="bg-surface-subtle/50">
+      {/* Glassmorphic Filter Tray */}
+      <Card className="glass-panel">
         <CardContent className="space-y-5 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-saffron">
+              Discovery Filters
+            </p>
+            <Button size="sm" variant="ghost" onClick={resetFilters}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </Button>
+          </div>
+
           {/* City Switcher */}
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
@@ -159,7 +214,7 @@ export function DiscoverExplorer({
           </div>
 
           <div className="grid gap-4 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-5">
+            <div className="md:col-span-4">
               <Input
                 label="Search restaurants or dishes"
                 placeholder="Dosa, biryani, Indiranagar, thali…"
@@ -171,7 +226,19 @@ export function DiscoverExplorer({
               />
             </div>
 
-            <div className="space-y-1.5 md:col-span-4">
+            <div className="md:col-span-3">
+              <Input
+                label="Cuisine tag"
+                placeholder="south_indian, coastal, mughlai…"
+                value={cuisine}
+                onChange={(e) => {
+                  setOffset(0);
+                  setCuisine(e.target.value);
+                }}
+              />
+            </div>
+
+            <div className="space-y-1.5 md:col-span-3">
               <label
                 htmlFor="max-price-inr"
                 className="block text-sm font-medium text-ink-primary"
@@ -191,22 +258,10 @@ export function DiscoverExplorer({
                     setOffset(0);
                     setMaxPriceInr(e.target.value === "" ? "" : Number(e.target.value));
                   }}
-                  className="min-h-11 w-full rounded-xl border border-border-hairline bg-surface-card px-3.5 py-2 text-sm font-mono text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+                  className="min-h-11 w-full rounded-xl border border-border-hairline bg-surface-subtle/80 px-3.5 py-2 font-mono text-sm text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
                 />
-                {maxPriceInr !== "" ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setOffset(0);
-                      setMaxPriceInr("");
-                    }}
-                  >
-                    Clear
-                  </Button>
-                ) : null}
               </div>
-              <div className="flex flex-wrap gap-1.5 pt-1">
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {BUDGET_PRESETS.map((preset) => (
                   <button
                     key={preset}
@@ -218,8 +273,8 @@ export function DiscoverExplorer({
                     }}
                     className={`rounded-full border px-2.5 py-0.5 font-mono text-xs transition-colors ${
                       maxPriceInr === preset
-                        ? "border-accent-primary bg-accent-primary text-white"
-                        : "border-border-hairline bg-surface-card text-ink-secondary hover:text-ink-primary"
+                        ? "border-accent-primary bg-accent-primary font-semibold text-[var(--theme-on-accent)]"
+                        : "glass-pill text-ink-secondary hover:text-ink-primary"
                     }`}
                   >
                     ≤ ₹{preset}
@@ -228,8 +283,33 @@ export function DiscoverExplorer({
               </div>
             </div>
 
-            <div className="flex items-center md:col-span-3 md:pb-1">
-              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-ink-primary">
+            <div className="space-y-1.5 md:col-span-2">
+              <label
+                htmlFor="discover-sort"
+                className="block text-sm font-medium text-ink-primary"
+              >
+                Sort by
+              </label>
+              <select
+                id="discover-sort"
+                value={sortBy}
+                onChange={(e) => {
+                  setOffset(0);
+                  setSortBy(e.target.value as SortOption);
+                }}
+                className="min-h-11 w-full rounded-xl border border-border-hairline bg-surface-subtle/80 px-3 text-sm text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
+              >
+                <option value="rating">Top rated</option>
+                <option value="prep_asc">Fastest prep</option>
+                <option value="price_asc">Lowest dish price</option>
+                <option value="safe_desc">Most safe dishes</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border-hairline pt-4">
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-ink-primary">
                 <input
                   type="checkbox"
                   checked={openOnly}
@@ -237,10 +317,32 @@ export function DiscoverExplorer({
                     setOffset(0);
                     setOpenOnly(e.target.checked);
                   }}
-                  className="h-4 w-4 rounded border-border-hairline accent-accent-primary"
+                  className="h-4 w-4 rounded border-border-hairline accent-accent-saffron"
                 />
                 <span>Open now only</span>
               </label>
+
+              <div className="flex items-center gap-2 text-xs text-ink-secondary">
+                <span>Max prep:</span>
+                {[25, 35].map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    aria-pressed={maxPrepMinutes === mins}
+                    onClick={() => {
+                      setOffset(0);
+                      setMaxPrepMinutes(maxPrepMinutes === mins ? "" : mins);
+                    }}
+                    className={`rounded-full border px-2.5 py-1 font-mono text-xs transition-colors ${
+                      maxPrepMinutes === mins
+                        ? "border-accent-primary bg-accent-primary font-semibold text-[var(--theme-on-accent)]"
+                        : "glass-pill text-ink-secondary hover:text-ink-primary"
+                    }`}
+                  >
+                    ≤ {mins}m
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -292,9 +394,9 @@ export function DiscoverExplorer({
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleAllergen(allergen)}
-                    className={`min-h-9 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary ${
+                    className={`min-h-9 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron ${
                       active
-                        ? "border-accent-warm bg-safety-warn-bg text-safety-warn"
+                        ? "border-accent-warm/60 bg-safety-warn-bg text-safety-warn"
                         : "border-border-hairline bg-surface-card text-ink-secondary hover:text-ink-primary"
                     }`}
                   >
@@ -316,7 +418,7 @@ export function DiscoverExplorer({
             {data.total}
           </span>{" "}
           restaurant{data.total === 1 ? "" : "s"} · Active policy:{" "}
-          <span className="font-medium text-ink-primary">
+          <span className="font-medium text-accent-saffron">
             {DIETARY_LABELS[data.effectivePolicy.dietaryType]}
           </span>
           {data.effectivePolicy.excludeAllergens.length > 0 ? (
@@ -332,20 +434,29 @@ export function DiscoverExplorer({
           ) : null}
         </p>
         {loading ? (
-          <span className="font-mono text-xs text-accent-coral">Updating…</span>
+          <span className="font-mono text-xs text-accent-saffron">Updating…</span>
         ) : null}
       </div>
 
       {error ? (
         <div
           role="alert"
-          className="rounded-xl border border-safety-block/30 bg-safety-block-bg px-4 py-3 text-sm text-safety-block"
+          className="rounded-xl border border-safety-block/35 bg-safety-block-bg px-4 py-3 text-sm text-safety-block"
         >
           {error}
         </div>
       ) : null}
 
-      {data.items.length === 0 ? (
+      {loading && data.items.length === 0 ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((idx) => (
+            <div
+              key={idx}
+              className="h-80 animate-pulse rounded-2xl border border-border-hairline bg-surface-card"
+            />
+          ))}
+        </div>
+      ) : data.items.length === 0 ? (
         <Card className="p-10 text-center">
           <Search className="mx-auto h-8 w-8 text-ink-secondary/60" aria-hidden="true" />
           <h2 className="mt-3 font-display text-2xl font-medium text-ink-primary">
@@ -355,6 +466,14 @@ export function DiscoverExplorer({
             Try relaxing your keyword, max price per dish, or city filter. Your
             saved dietary and allergen guardrails remain enforced server-side.
           </p>
+          <Button
+            variant="primary"
+            size="sm"
+            className="mt-5"
+            onClick={resetFilters}
+          >
+            Reset all filters
+          </Button>
         </Card>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -363,7 +482,7 @@ export function DiscoverExplorer({
               key={r.id}
               href={`/restaurants/${r.slug}`}
               data-cursor="restaurant"
-              className="group flex flex-col rounded-2xl border border-border-hairline bg-surface-card p-4 transition-all duration-200 hover:border-accent-coral hover:shadow-[0_16px_36px_-18px_rgba(33,19,33,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral"
+              className="group flex flex-col rounded-2xl border border-border-hairline bg-surface-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-saffron/60 hover:shadow-[0_20px_42px_-18px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
             >
               {r.imagePath ? (
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border-hairline bg-surface-subtle">
@@ -385,15 +504,15 @@ export function DiscoverExplorer({
               <div className="mt-4 flex flex-1 flex-col gap-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-xl font-medium tracking-[-0.015em] text-ink-primary group-hover:text-accent-coral">
+                    <h2 className="font-display text-xl font-medium tracking-[-0.015em] text-ink-primary group-hover:text-accent-saffron">
                       {r.name}
                     </h2>
                     <p className="text-xs text-ink-secondary">
                       {r.locality} · {CITY_LABELS[r.city as City] ?? r.city}
                     </p>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 font-mono text-xs font-medium text-ink-primary">
-                    <Star className="h-3 w-3 fill-accent-warm text-accent-warm" aria-hidden="true" />
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 font-mono text-xs font-medium text-accent-saffron">
+                    <Star className="h-3 w-3 fill-current" aria-hidden="true" />
                     {r.rating.toFixed(1)}
                   </span>
                 </div>
@@ -404,7 +523,7 @@ export function DiscoverExplorer({
 
                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
                   {r.supportsJain ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-diet-jain/30 bg-diet-jain/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-diet-jain">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-diet-jain/35 bg-diet-jain/12 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-diet-jain">
                       <Leaf className="h-2.5 w-2.5" aria-hidden="true" />
                       Jain friendly
                     </span>
@@ -415,7 +534,7 @@ export function DiscoverExplorer({
                     </span>
                   ) : null}
                   {r.needsVerificationCount > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-accent-warm/30 bg-safety-warn-bg px-2 py-0.5 text-[10px] font-medium text-safety-warn">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-accent-warm/35 bg-safety-warn-bg px-2 py-0.5 text-[10px] font-medium text-safety-warn">
                       <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
                       {r.needsVerificationCount} unverified
                     </span>

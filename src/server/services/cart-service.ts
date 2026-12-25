@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/server/db";
+import { INTERACTIVE_TX_OPTIONS, prisma } from "@/server/db";
 import { AppError } from "@/server/errors";
 import {
   calculateOrderPricing,
@@ -370,7 +370,7 @@ export async function addToCart(
     }
 
     await invalidateActiveConfirmations(tx, userId, invalidationReason);
-  });
+  }, INTERACTIVE_TX_OPTIONS);
 
   await recordAuditEvent({
     userId,
@@ -411,7 +411,7 @@ export async function updateCartItem(
     });
 
     await invalidateActiveConfirmations(tx, userId, "cart_updated");
-  });
+  }, INTERACTIVE_TX_OPTIONS);
 
   await recordAuditEvent({
     userId,
@@ -457,7 +457,7 @@ export async function removeCartItem(
     }
 
     await invalidateActiveConfirmations(tx, userId, "cart_updated");
-  });
+  }, INTERACTIVE_TX_OPTIONS);
 
   await recordAuditEvent({
     userId,
@@ -489,7 +489,7 @@ export async function clearCart(
     }
 
     await invalidateActiveConfirmations(tx, userId, "cart_cleared");
-  });
+  }, INTERACTIVE_TX_OPTIONS);
 
   await recordAuditEvent({
     userId,

@@ -178,12 +178,12 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
 
   return (
     <div className="w-full">
-      {/* Full-bleed Midnight Aubergine Restaurant Monograph Hero */}
-      <div className="blueprint-surface-dark border-b border-[#382138] bg-surface-aubergine text-surface-canvas">
+      {/* Restaurant Monograph Hero */}
+      <div className="border-b border-border-hairline bg-surface-subtle/45 text-ink-primary backdrop-blur-sm">
         <section className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
           <Link
             href="/discover"
-            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-saffron hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron"
+            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to discovery
@@ -192,7 +192,7 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
           <div className="grid gap-8 md:grid-cols-12 md:items-center">
             <div className="md:col-span-5">
               {restaurant.imagePath ? (
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 bg-black/20 shadow-xl">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border-hairline bg-surface-card shadow-xl">
                   <Image
                     src={restaurant.imagePath}
                     alt={`${restaurant.name} in ${restaurant.locality}`}
@@ -206,39 +206,39 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
                 <EditorialPlaceholder
                   name={restaurant.name}
                   subtitle={restaurant.cuisineTags[0]}
-                  className="aspect-[16/10] w-full border-white/15 bg-white/10"
+                  className="aspect-[16/10] w-full"
                 />
               )}
             </div>
             <div className="space-y-3.5 md:col-span-7">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-ink-inverse-muted">
-                <span className="font-mono uppercase tracking-[0.14em] text-accent-saffron">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                <span className="font-mono uppercase tracking-[0.14em] text-accent-primary">
                   {restaurant.locality} ·{" "}
                   {CITY_LABELS[restaurant.city as City] ?? restaurant.city}
                 </span>
                 {restaurant.supportsJain ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-accent-saffron/40 bg-accent-saffron/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-accent-saffron">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-accent-primary/40 bg-accent-primary/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
                     <Leaf className="h-3 w-3" aria-hidden="true" />
                     Jain friendly
                   </span>
                 ) : null}
                 {!restaurant.isOpen ? (
-                  <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-stone-200">
+                  <span className="glass-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                     Closed
                   </span>
                 ) : null}
               </div>
 
-              <h1 className="font-display text-4xl font-medium tracking-[-0.03em] text-white sm:text-5xl">
+              <h1 className="font-display text-4xl font-medium tracking-[-0.03em] text-ink-primary sm:text-5xl">
                 {restaurant.name}
               </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-ink-inverse-muted sm:text-base">
+              <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
                 {restaurant.description}
               </p>
 
-              <div className="flex flex-wrap items-center gap-5 pt-1 font-mono text-xs text-ink-inverse-muted">
-                <span className="inline-flex items-center gap-1 font-semibold text-white">
-                  <Star className="h-3.5 w-3.5 fill-accent-saffron text-accent-saffron" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-5 pt-1 font-mono text-xs text-ink-secondary">
+                <span className="inline-flex items-center gap-1 font-semibold text-ink-primary">
+                  <Star className="h-3.5 w-3.5 fill-accent-primary text-accent-primary" aria-hidden="true" />
                   {restaurant.rating.toFixed(1)} ({restaurant.reviewCount})
                 </span>
                 <span className="inline-flex items-center gap-1">

@@ -79,7 +79,7 @@ export function IngredientIntelligencePanel({
               <span
                 className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase ${
                   report.ingredientsAvailable
-                    ? "bg-diet-veg/10 text-diet-veg"
+                    ? "bg-diet-veg/15 text-diet-veg"
                     : "bg-surface-subtle text-ink-secondary"
                 }`}
               >

@@ -1,48 +1,183 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Twiggy Genie — Dual Theme (Dark Editorial Luxury + Soft Neutral Light)
+   with Shared Frosted Glassmorphism Tokens
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --theme-surface-canvas: #0D0B0E;
+  --theme-surface-card: rgba(25, 20, 29, 0.72);
+  --theme-surface-subtle: #211B24;
+  --theme-surface-sage: #1D1722;
+  --theme-surface-forest: #141017;
+  --theme-surface-forest-soft: #261E2A;
+  --theme-surface-aubergine: #151018;
+  --theme-surface-aubergine-deep: #08060A;
+
+  --theme-ink-primary: #F7F1E8;
+  --theme-ink-secondary: #B8ABA0;
+  --theme-ink-inverse: #F7F1E8;
+  --theme-ink-inverse-muted: #C2B4AC;
+
+  --theme-accent-primary: #F1C75B;
+  --theme-on-accent: #140F16;
+  --theme-accent-coral: #EE754C;
+  --theme-accent-warm: #EE754C;
+  --theme-accent-terracotta: #C84D24;
+  --theme-accent-saffron: #F1C75B;
+  --theme-accent-citrus: #F1C75B;
+  --theme-accent-olive: #C49FB8;
+  --theme-accent-mauve: #C9B5C2;
+  --theme-accent-sage: #27202B;
+
+  --theme-diet-veg: #4ADE80;
+  --theme-diet-jain: #2DD4BF;
+  --theme-diet-egg: #FBBF24;
+  --theme-diet-nonveg: #F87171;
+
+  --theme-safety-warn: #FCD34D;
+  --theme-safety-warn-bg: rgba(43, 32, 11, 0.84);
+  --theme-safety-block: #FCA5A5;
+  --theme-safety-block-bg: rgba(50, 19, 23, 0.86);
+
+  --theme-border-hairline: rgba(247, 241, 232, 0.13);
+  --theme-border-strong: rgba(247, 241, 232, 0.25);
+
+  /* Dark Glassmorphism */
+  --glass-nav-bg: rgba(13, 11, 14, 0.68);
+  --glass-card-bg: rgba(26, 20, 31, 0.58);
+  --glass-panel-bg: rgba(28, 22, 34, 0.64);
+  --glass-pill-bg: rgba(36, 28, 43, 0.68);
+  --glass-popover-bg: rgba(20, 15, 24, 0.84);
+  --glass-floating-bg: rgba(24, 18, 29, 0.78);
+  --glass-border: rgba(247, 241, 232, 0.15);
+  --glass-border-accent: rgba(241, 199, 91, 0.34);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --glass-shadow: 0 22px 54px -22px rgba(0, 0, 0, 0.85);
+  --glass-floating-shadow:
+    0 20px 50px -10px rgba(0, 0, 0, 0.88),
+    0 0 28px -8px rgba(238, 117, 76, 0.32);
+
+  /* Ambient Atmospheric Lighting */
+  --ambient-bg-mesh:
+    radial-gradient(ellipse 68% 52% at 12% 0%, rgba(238, 117, 76, 0.16), transparent 72%),
+    radial-gradient(ellipse 58% 48% at 88% 12%, rgba(241, 199, 91, 0.12), transparent 70%),
+    radial-gradient(ellipse 50% 42% at 50% 100%, rgba(168, 85, 130, 0.1), transparent 72%);
+  --dot-grid-color: rgba(247, 241, 232, 0.06);
+  --blueprint-line-color: rgba(241, 199, 91, 0.07);
+  --nav-underline-gradient: linear-gradient(90deg, #F1C75B, #EE754C);
+  --selection-bg: #EE754C;
+  --selection-fg: #120D14;
+  --focus-ring-color: #F1C75B;
+}
+
+[data-theme="light"] {
+  /* Soft Neutral + Restrained Terracotta Light Identity (never stark white or yellow cream) */
+  --theme-surface-canvas: #F1EEE9;
+  --theme-surface-card: rgba(252, 250, 247, 0.68);
+  --theme-surface-subtle: #E6E1DA;
+  --theme-surface-sage: #E5E2E8;
+  --theme-surface-forest: #E9E4DC;
+  --theme-surface-forest-soft: #DCD6CE;
+  --theme-surface-aubergine: #EAE5DD;
+  --theme-surface-aubergine-deep: #E0DAD0;
+
+  --theme-ink-primary: #1E1922;
+  --theme-ink-secondary: #5B525E;
+  --theme-ink-inverse: #F7F1E8;
+  --theme-ink-inverse-muted: #DCD2C9;
+
+  --theme-accent-primary: #A63F1E;
+  --theme-on-accent: #FFFBF7;
+  --theme-accent-coral: #C9522B;
+  --theme-accent-warm: #B84722;
+  --theme-accent-terracotta: #9B3618;
+  --theme-accent-saffron: #A86812;
+  --theme-accent-citrus: #B97614;
+  --theme-accent-olive: #6D586B;
+  --theme-accent-mauve: #6D5C6B;
+  --theme-accent-sage: #DFD9D2;
+
+  --theme-diet-veg: #15803D;
+  --theme-diet-jain: #0F766E;
+  --theme-diet-egg: #B45309;
+  --theme-diet-nonveg: #B91C1C;
+
+  --theme-safety-warn: #92400E;
+  --theme-safety-warn-bg: rgba(254, 243, 199, 0.88);
+  --theme-safety-block: #991B1B;
+  --theme-safety-block-bg: rgba(254, 226, 226, 0.88);
+
+  --theme-border-hairline: rgba(30, 25, 34, 0.11);
+  --theme-border-strong: rgba(30, 25, 34, 0.22);
+
+  /* Light Frosted Glassmorphism */
+  --glass-nav-bg: rgba(241, 238, 233, 0.72);
+  --glass-card-bg: rgba(253, 251, 248, 0.62);
+  --glass-panel-bg: rgba(253, 251, 248, 0.72);
+  --glass-pill-bg: rgba(252, 250, 247, 0.74);
+  --glass-popover-bg: rgba(250, 248, 244, 0.88);
+  --glass-floating-bg: rgba(253, 251, 248, 0.82);
+  --glass-border: rgba(30, 25, 34, 0.11);
+  --glass-border-accent: rgba(166, 63, 30, 0.28);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 20px 46px -22px rgba(30, 25, 34, 0.18);
+  --glass-floating-shadow:
+    0 18px 40px -12px rgba(30, 25, 34, 0.22),
+    0 0 24px -8px rgba(166, 63, 30, 0.2);
+
+  /* Subtle Warm Sandstone & Terracotta Ambient Mesh for Light Frosted Depth */
+  --ambient-bg-mesh:
+    radial-gradient(ellipse 68% 52% at 12% 0%, rgba(201, 82, 43, 0.13), transparent 70%),
+    radial-gradient(ellipse 58% 48% at 88% 12%, rgba(217, 155, 38, 0.14), transparent 68%),
+    radial-gradient(ellipse 55% 44% at 50% 95%, rgba(125, 94, 123, 0.11), transparent 70%);
+  --dot-grid-color: rgba(30, 25, 34, 0.065);
+  --blueprint-line-color: rgba(166, 63, 30, 0.075);
+  --nav-underline-gradient: linear-gradient(90deg, #A63F1E, #D99B26);
+  --selection-bg: #A63F1E;
+  --selection-fg: #FFFBF7;
+  --focus-ring-color: #A63F1E;
+}
+
 @theme inline {
-  /* Twiggy Genie — Midnight Aubergine, Burnt Coral, Saffron & Butter Cream Identity */
-  --color-surface-canvas: #F8EBD7;
-  --color-surface-card: #FFF9F0;
-  --color-surface-subtle: #EFE0C8;
-  --color-surface-sage: #EEDEEB;
-  --color-surface-forest: #211321;
-  --color-surface-forest-soft: #362036;
-  --color-surface-aubergine: #211321;
-  --color-surface-aubergine-deep: #150B15;
+  --color-surface-canvas: var(--theme-surface-canvas);
+  --color-surface-card: var(--theme-surface-card);
+  --color-surface-subtle: var(--theme-surface-subtle);
+  --color-surface-sage: var(--theme-surface-sage);
+  --color-surface-forest: var(--theme-surface-forest);
+  --color-surface-forest-soft: var(--theme-surface-forest-soft);
+  --color-surface-aubergine: var(--theme-surface-aubergine);
+  --color-surface-aubergine-deep: var(--theme-surface-aubergine-deep);
 
-  /* Ink */
-  --color-ink-primary: #211321;
-  --color-ink-secondary: #5E4A5D;
-  --color-ink-inverse: #F8EBD7;
-  --color-ink-inverse-muted: #D5C2D4;
+  --color-ink-primary: var(--theme-ink-primary);
+  --color-ink-secondary: var(--theme-ink-secondary);
+  --color-ink-inverse: var(--theme-ink-inverse);
+  --color-ink-inverse-muted: var(--theme-ink-inverse-muted);
 
-  /* Brand & Editorial Accents */
-  --color-accent-primary: #211321;
-  --color-accent-coral: #E56C43;
-  --color-accent-warm: #E56C43;
-  --color-accent-terracotta: #C84D24;
-  --color-accent-saffron: #F1C75B;
-  --color-accent-citrus: #F1C75B;
-  --color-accent-olive: #7D5E7B;
-  --color-accent-mauve: #B9A1B8;
-  --color-accent-sage: #E5D4E4;
+  --color-accent-primary: var(--theme-accent-primary);
+  --color-accent-coral: var(--theme-accent-coral);
+  --color-accent-warm: var(--theme-accent-warm);
+  --color-accent-terracotta: var(--theme-accent-terracotta);
+  --color-accent-saffron: var(--theme-accent-saffron);
+  --color-accent-citrus: var(--theme-accent-citrus);
+  --color-accent-olive: var(--theme-accent-olive);
+  --color-accent-mauve: var(--theme-accent-mauve);
+  --color-accent-sage: var(--theme-accent-sage);
 
-  /* Dietary (accessible high-contrast) */
-  --color-diet-veg: #15803D;
-  --color-diet-jain: #0F766E;
-  --color-diet-egg: #92400E;
-  --color-diet-nonveg: #B91C1C;
+  --color-diet-veg: var(--theme-diet-veg);
+  --color-diet-jain: var(--theme-diet-jain);
+  --color-diet-egg: var(--theme-diet-egg);
+  --color-diet-nonveg: var(--theme-diet-nonveg);
 
-  /* Safety */
-  --color-safety-warn: #78350F;
-  --color-safety-warn-bg: #FEF0C7;
-  --color-safety-block: #991B1B;
-  --color-safety-block-bg: #FEE2E2;
+  --color-safety-warn: var(--theme-safety-warn);
+  --color-safety-warn-bg: var(--theme-safety-warn-bg);
+  --color-safety-block: var(--theme-safety-block);
+  --color-safety-block-bg: var(--theme-safety-block-bg);
 
-  /* Hairlines & dividers */
-  --color-border-hairline: #DFCBB5;
-  --color-border-strong: #C9B1A0;
+  --color-border-hairline: var(--theme-border-hairline);
+  --color-border-strong: var(--theme-border-strong);
 
   /* Typography */
   --font-display: var(--font-fraunces), Georgia, serif;
@@ -56,48 +191,99 @@ html {
 
 html,
 body {
-  background-color: var(--color-surface-canvas);
-  color: var(--color-ink-primary);
+  background-color: var(--theme-surface-canvas);
+  background-image: var(--ambient-bg-mesh);
+  background-attachment: fixed;
+  color: var(--theme-ink-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   max-width: 100%;
   overflow-x: clip;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 ::selection {
-  background-color: #E56C43;
-  color: #FFF9F0;
+  background-color: var(--selection-bg);
+  color: var(--selection-fg);
 }
 
 :focus-visible {
-  outline: 2px solid #E56C43;
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
-/* Subtle dot pattern for Butter Cream editorial stages */
+/* ==========================================================================
+   Shared Glassmorphism Utilities (Dark + Light)
+   ========================================================================== */
+
+.glass-nav {
+  background-color: var(--glass-nav-bg);
+  backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 10px 30px -14px rgba(0, 0, 0, 0.28);
+}
+
+.glass-card {
+  background-color: var(--glass-card-bg);
+  backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.glass-panel {
+  background-color: var(--glass-panel-bg);
+  backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.glass-pill {
+  background-color: var(--glass-pill-bg);
+  backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 8px 22px -10px rgba(0, 0, 0, 0.25);
+}
+
+.glass-popover {
+  background-color: var(--glass-popover-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.glass-floating {
+  background-color: var(--glass-floating-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border-accent);
+  box-shadow: var(--glass-highlight), var(--glass-floating-shadow);
+}
+
+/* Warm Editorial Atmospheric Dot Grid & Ambient Lighting */
 .editorial-grid-bg {
   background-image:
-    radial-gradient(rgba(33, 19, 33, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
+    var(--ambient-bg-mesh),
+    radial-gradient(var(--dot-grid-color) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px;
 }
 
 /* Blueprint Reveal grids */
 .blueprint-surface {
   background-image:
-    linear-gradient(to right, rgba(33, 19, 33, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(33, 19, 33, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, var(--blueprint-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--blueprint-line-color) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .blueprint-surface-dark {
   background-image:
-    linear-gradient(to right, rgba(241, 199, 91, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(241, 199, 91, 0.07) 1px, transparent 1px);
-  background-size: 28px 28px;
+    var(--ambient-bg-mesh),
+    linear-gradient(to right, var(--blueprint-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--blueprint-line-color) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
 }
 
-/* Venom Button — liquid coral hover expansion */
+/* Venom Button — liquid burnt-coral hover expansion */
 .venom-cta {
   position: relative;
   overflow: hidden;
@@ -109,13 +295,17 @@ body {
   inset: 0;
   z-index: -1;
   border-radius: 9999px;
-  background: radial-gradient(circle at center, #E56C43 0%, #C84D24 70%);
+  background: radial-gradient(circle at center, #EE754C 0%, #C84D24 72%);
   transform: scale(0);
   transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .venom-cta:hover::before,
 .venom-cta:focus-visible::before {
-  transform: scale(1.12);
+  transform: scale(1.15);
+}
+.venom-cta:hover,
+.venom-cta:focus-visible {
+  color: #FFFFFF;
 }
 
 /* Liquid Distortion & Image Reveal — fast settle, zero blurry stale frames */
@@ -137,8 +327,8 @@ body {
 /* Letter Portal — non-clipping editorial entrance so display type is always 100% legible */
 @keyframes letter-portal-in {
   from {
-    opacity: 0.9;
-    transform: translateY(6px);
+    opacity: 0.88;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -147,14 +337,14 @@ body {
 }
 
 .animate-letter-portal {
-  animation: letter-portal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: letter-portal-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Blueprint Reveal keyframes */
+/* Blueprint & Scroll Reveal keyframes */
 @keyframes blueprint-reveal-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -163,15 +353,15 @@ body {
 }
 
 .animate-blueprint-reveal {
-  animation: blueprint-reveal-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: blueprint-reveal-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-blueprint-reveal-delay-1 {
-  animation: blueprint-reveal-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+  animation: blueprint-reveal-in 300ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
 }
 
 .animate-blueprint-reveal-delay-2 {
-  animation: blueprint-reveal-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: blueprint-reveal-in 300ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
 }
 
 /* Editorial nav link underline */
@@ -186,10 +376,10 @@ body {
   bottom: 0.45rem;
   height: 2px;
   border-radius: 999px;
-  background-color: #E56C43;
+  background: var(--nav-underline-gradient);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .editorial-nav-link:hover::after,
 .editorial-nav-link:focus-visible::after {

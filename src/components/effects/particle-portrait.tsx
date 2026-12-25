@@ -82,18 +82,18 @@ export function ParticlePortrait() {
   }, []);
 
   return (
-    <div className="rounded-3xl border border-white/15 bg-surface-aubergine p-5 text-ink-inverse shadow-lg">
-      <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-saffron">
+    <div className="glass-card rounded-3xl p-5 text-ink-primary">
+      <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-primary">
         <Sparkles className="h-3.5 w-3.5 text-accent-coral" aria-hidden="true" />
         Particle Portrait
       </p>
-      <p className="mt-1 text-xs text-ink-inverse-muted">
+      <p className="mt-1 text-xs text-ink-secondary">
         Move your pointer over the culinary constellation.
       </p>
       <canvas
         ref={canvasRef}
         aria-label="Interactive culinary particle constellation"
-        className="mt-4 h-44 w-full rounded-2xl bg-[#150B15]"
+        className="mt-4 h-44 w-full rounded-2xl border border-border-hairline bg-[#150B15]"
       />
     </div>
   );

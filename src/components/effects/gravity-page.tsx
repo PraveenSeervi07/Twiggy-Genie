@@ -40,7 +40,7 @@ export function GravityPage() {
   }, [active]);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-hairline bg-surface-card px-4 py-3 text-xs">
+    <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs">
       <div className="flex items-center gap-2 text-ink-secondary">
         <Sparkles className="h-3.5 w-3.5 text-accent-coral" aria-hidden="true" />
         <span>
@@ -52,7 +52,7 @@ export function GravityPage() {
         type="button"
         onClick={() => setActive((prev) => !prev)}
         aria-pressed={active}
-        className="inline-flex items-center gap-1.5 rounded-full bg-surface-aubergine px-3.5 py-1.5 font-medium text-ink-inverse transition-colors hover:bg-accent-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral"
+        className="inline-flex items-center gap-1.5 rounded-full bg-accent-primary px-3.5 py-1.5 font-medium text-[var(--theme-on-accent)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral"
       >
         <RotateCcw className="h-3 w-3" aria-hidden="true" />
         <span>{active ? "Reset Page" : "Tilt Page"}</span>

@@ -48,6 +48,8 @@ export function BudgetOptimizerClient({
   const [result, setResult] = React.useState<BudgetOptimizerResult>(initialResult);
   const [loading, setLoading] = React.useState(false);
   const [addingComboKey, setAddingComboKey] = React.useState<string | null>(null);
+  const [pendingConflictCombo, setPendingConflictCombo] =
+    React.useState<OptimizedComboDto | null>(null);
   const [addedSuccess, setAddedSuccess] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -97,6 +99,7 @@ export function BudgetOptimizerClient({
     replaceCartIfDifferentRestaurant = false,
   ) {
     setAddingComboKey(combo.restaurant.id);
+    setPendingConflictCombo(null);
     setError(null);
     setAddedSuccess(null);
 
@@ -125,12 +128,7 @@ export function BudgetOptimizerClient({
 
         if (!res.ok) {
           if (body.error?.code === "RESTAURANT_CONFLICT" && idx === 0) {
-            const confirmed = window.confirm(
-              `Your cart has items from another restaurant. Replace cart with ${combo.restaurant.name}'s combo?`,
-            );
-            if (confirmed) {
-              await handleAddComboToCart(combo, true);
-            }
+            setPendingConflictCombo(combo);
             return;
           }
           setError(body.error?.message ?? "Unable to add combination to cart.");
@@ -332,7 +330,7 @@ export function BudgetOptimizerClient({
                       </Link>
                     </h2>
                   </div>
-                  <span className="rounded-full bg-accent-primary px-2.5 py-1 font-mono text-xs font-semibold text-white">
+                  <span className="rounded-full bg-accent-primary px-2.5 py-1 font-mono text-xs font-semibold text-[var(--theme-on-accent)]">
                     Match {combo.avgMatchScore}/100
                   </span>
                 </div>
@@ -371,25 +369,56 @@ export function BudgetOptimizerClient({
                 </p>
 
                 <div className="mt-auto pt-2">
-                  <Button
-                    variant="primary"
-                    size="md"
-                    disabled={addingComboKey === combo.restaurant.id}
-                    onClick={() => handleAddComboToCart(combo)}
-                    className="w-full"
-                  >
-                    {addingComboKey === combo.restaurant.id ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>Adding to cart…</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                        <span>Add combination to cart</span>
-                      </>
-                    )}
-                  </Button>
+                  {pendingConflictCombo?.restaurant.id === combo.restaurant.id ? (
+                    <div
+                      role="alertdialog"
+                      aria-label="Replace existing cart items"
+                      className="space-y-3 rounded-xl border border-accent-warm/45 bg-safety-warn-bg p-3.5 text-xs text-safety-warn"
+                    >
+                      <p className="font-medium">
+                        Your cart holds items from another restaurant. Replace
+                        cart with {combo.restaurant.name}&apos;s combo?
+                      </p>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={addingComboKey === combo.restaurant.id}
+                          onClick={() => setPendingConflictCombo(null)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="warm"
+                          disabled={addingComboKey === combo.restaurant.id}
+                          onClick={() => handleAddComboToCart(combo, true)}
+                        >
+                          Replace cart
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      disabled={addingComboKey === combo.restaurant.id}
+                      onClick={() => handleAddComboToCart(combo)}
+                      className="w-full"
+                    >
+                      {addingComboKey === combo.restaurant.id ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          <span>Adding to cart…</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                          <span>Add combination to cart</span>
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

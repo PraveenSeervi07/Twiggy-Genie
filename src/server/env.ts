@@ -38,17 +38,33 @@ const booleanStringSchema = z
   .default("true")
   .transform((value) => value === "true");
 
-const serverEnvSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  DATABASE_URL: z.string().trim().min(1).default("file:./dev.db"),
-  APP_ORIGIN: httpUrlSchema.default("http://localhost:3000"),
-  GEMINI_API_KEY: optionalTrimmedString,
-  GEMINI_MODEL: z.string().trim().min(1).default("gemini-2.5-flash"),
-  ENABLE_DEMO_CONTROLS: booleanStringSchema,
-  DEMO_USER_EMAIL: optionalTrimmedString.pipe(z.string().email().optional()),
-  DEMO_USER_PASSWORD: optionalTrimmedString,
-  DEMO_USER_NAME: optionalTrimmedString,
-});
+const serverEnvSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(["development", "test", "production"])
+      .default("development"),
+    DATABASE_URL: z.string().trim().min(1).default("file:./dev.db"),
+    DIRECT_URL: optionalTrimmedString,
+    APP_ORIGIN: httpUrlSchema.default("http://localhost:3000"),
+    GEMINI_API_KEY: optionalTrimmedString,
+    GEMINI_MODEL: z.string().trim().min(1).default("gemini-2.5-flash"),
+    ENABLE_DEMO_CONTROLS: booleanStringSchema,
+    DEMO_USER_EMAIL: optionalTrimmedString.pipe(z.string().email().optional()),
+    DEMO_USER_PASSWORD: optionalTrimmedString,
+    DEMO_USER_NAME: optionalTrimmedString,
+  })
+  .superRefine((val, ctx) => {
+    if (
+      val.NODE_ENV === "production" &&
+      !/^postgres(ql)?:\/\//i.test(val.DATABASE_URL)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["DATABASE_URL"],
+        message: "Production DATABASE_URL must use postgresql:// or postgres://",
+      });
+    }
+  });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
@@ -56,6 +72,7 @@ export function getServerEnv(rawEnv: NodeJS.ProcessEnv = process.env): ServerEnv
   const candidate = {
     NODE_ENV: rawEnv.NODE_ENV,
     DATABASE_URL: rawEnv.DATABASE_URL,
+    DIRECT_URL: rawEnv.DIRECT_URL,
     APP_ORIGIN: rawEnv.APP_ORIGIN,
     GEMINI_API_KEY: rawEnv.GEMINI_API_KEY,
     GEMINI_MODEL: rawEnv.GEMINI_MODEL,

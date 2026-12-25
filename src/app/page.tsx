@@ -56,7 +56,6 @@ const MANDATORY_CITIES = [
   { name: "Pune", slug: "pune" },
 ] as const;
 
-// Grounded fallback from seeded catalog when database is unavailable (e.g. serverless runtime without SQLite file).
 const CITY_ACCORDION_FALLBACK: Readonly<
   Record<
     (typeof MANDATORY_CITIES)[number]["slug"],
@@ -112,7 +111,7 @@ const DIETARY_SEALS = [
     label: "Jain",
     note: "Strict plant-based kitchen metadata with zero onion or garlic.",
     Icon: Sprout,
-    accent: "text-teal-300",
+    accent: "text-diet-jain",
   },
   {
     index: "02",
@@ -126,7 +125,7 @@ const DIETARY_SEALS = [
     label: "Eggetarian",
     note: "Allows Jain, vegetarian, and egg dishes; blocks meat and seafood.",
     Icon: Egg,
-    accent: "text-amber-300",
+    accent: "text-diet-egg",
   },
   {
     index: "04",
@@ -191,10 +190,10 @@ export default async function HomePage() {
   ] as const;
 
   const gradients = [
-    "from-[#211321] via-[#341A2C] to-[#512329]",
-    "from-[#211321] via-[#2C182A] to-[#63291E]",
-    "from-[#1A0E1B] via-[#2E1930] to-[#4F2D3A]",
-    "from-[#211321] via-[#3A1B27] to-[#6A351D]",
+    "from-[#1A131E] via-[#261626] to-[#3D1D1E]",
+    "from-[#18121B] via-[#241625] to-[#4A1E19]",
+    "from-[#151018] via-[#221628] to-[#3A222E]",
+    "from-[#1A121A] via-[#2B1722] to-[#4D2615]",
   ] as const;
 
   const [featuredRows, allCityRows, dishStats] = await Promise.all([
@@ -309,15 +308,15 @@ export default async function HomePage() {
 
   return (
     <div className="w-full">
-      {/* CHAPTER 01 — Expressive Midnight Aubergine + Butter Cream Editorial Hero */}
+      {/* CHAPTER 01 — Dark Editorial Luxury Hero */}
       <section className="editorial-grid-bg relative overflow-x-clip border-b border-border-hairline bg-surface-canvas">
         <MouseParallaxAccents />
         <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:py-24">
           <div className="min-w-0 space-y-7 lg:col-span-7">
-            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-accent-coral/35 bg-surface-card px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-accent-coral shadow-xs sm:text-[11px]">
+            <div className="glass-pill inline-flex max-w-full flex-wrap items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-accent-saffron sm:text-[11px]">
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-accent-saffron ring-2 ring-accent-coral"
+                className="h-2 w-2 rounded-full bg-accent-coral ring-2 ring-accent-saffron/40"
               />
               <span>Personal Food Intelligence · India AI Open</span>
             </div>
@@ -329,10 +328,10 @@ export default async function HomePage() {
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
-              Twiggy Genie pairs vibrant culinary exploration across six Indian
-              cities with a deterministic AI Concierge Studio—enforcing your
-              dietary hierarchy, allergen exclusions, and confirmation gates on
-              every single meal.
+              Twiggy Genie pairs warm dark editorial exploration across six
+              Indian cities with a deterministic AI Concierge Studio—enforcing
+              your dietary hierarchy, allergen exclusions, and confirmation
+              gates on every single meal.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -350,10 +349,17 @@ export default async function HomePage() {
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 Meet AI Concierge
               </Link>
+              <Link
+                href="/atlas"
+                className={buttonVariants({ variant: "secondary", size: "lg" })}
+              >
+                <Compass className="h-4 w-4 text-accent-saffron" aria-hidden="true" />
+                Regional Atlas
+              </Link>
             </div>
 
             {/* Live Grounded Telemetry Strip */}
-            <dl className="grid max-w-xl grid-cols-2 gap-6 border-t border-border-hairline pt-6 sm:grid-cols-4">
+            <dl className="glass-panel grid max-w-xl grid-cols-2 gap-6 rounded-2xl p-5 sm:grid-cols-4">
               <div>
                 <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary">
                   Cities
@@ -391,7 +397,7 @@ export default async function HomePage() {
                 <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary">
                   Eval Cases
                 </dt>
-                <dd className="mt-1 font-display text-2xl font-medium text-accent-coral">
+                <dd className="mt-1 font-display text-2xl font-medium text-accent-saffron">
                   {DETERMINISTIC_EVAL_CASES.length}
                 </dd>
               </div>
@@ -427,42 +433,51 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* CHAPTER 02 — Six-City Image Accordion */}
-      <section className="border-b border-border-hairline bg-surface-subtle">
+      {/* CHAPTER 02 — Six-City Regional Atlas Preview */}
+      <section className="border-b border-border-hairline bg-surface-forest">
         <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-2">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-saffron">
                 01 · Regional Atlas
               </p>
               <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-ink-primary sm:text-4xl">
                 Six Indian cities, one unified safety standard
               </h2>
             </div>
-            <Link
-              href="/discover"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-surface-aubergine hover:text-accent-coral"
-            >
-              View full directory
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href="/atlas"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent-primary hover:text-accent-coral"
+              >
+                Open interactive Atlas
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/discover"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-ink-secondary hover:text-accent-coral"
+              >
+                View full directory
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
           <CityAccordion items={cityAccordionItems} />
         </div>
       </section>
 
-      {/* CHAPTER 03 — Midnight Aubergine Flavor Spin + Dietary Seals */}
-      <section className="blueprint-surface-dark border-b border-[#382138] bg-surface-aubergine text-ink-inverse">
+      {/* CHAPTER 03 — Flavor Spin + Dietary Seals */}
+      <section className="blueprint-surface-dark border-b border-border-hairline bg-surface-aubergine text-ink-primary">
         <div className="mx-auto w-full max-w-7xl space-y-16 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
           <FlavorSpin />
 
-          <div className="border-t border-white/15 pt-12">
+          <div className="border-t border-border-hairline pt-12">
             <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent-saffron">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent-primary">
                   02 · Deterministic Guardrails
                 </p>
-                <h2 className="mt-1 font-display text-3xl font-medium text-white sm:text-4xl">
+                <h2 className="mt-1 font-display text-3xl font-medium text-ink-primary sm:text-4xl">
                   Dietary boundaries enforced on every request
                 </h2>
               </div>
@@ -475,11 +490,11 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="grid gap-px overflow-hidden rounded-3xl border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-px overflow-hidden rounded-3xl border border-border-hairline bg-border-hairline sm:grid-cols-2 lg:grid-cols-4">
               {DIETARY_SEALS.map(({ index, label, note, Icon, accent }) => (
                 <div
                   key={label}
-                  className="flex flex-col justify-between gap-6 bg-surface-aubergine p-6 sm:p-7"
+                  className="glass-card flex flex-col justify-between gap-6 rounded-none border-0 p-6 sm:p-7"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-accent-mauve">
@@ -488,10 +503,10 @@ export default async function HomePage() {
                     <Icon className={`h-5 w-5 ${accent}`} aria-hidden="true" />
                   </div>
                   <div className="space-y-1.5">
-                    <h3 className="font-display text-2xl font-medium text-white">
+                    <h3 className="font-display text-2xl font-medium text-ink-primary">
                       {label}
                     </h3>
-                    <p className="text-xs leading-relaxed text-ink-inverse-muted">
+                    <p className="text-xs leading-relaxed text-ink-secondary">
                       {note}
                     </p>
                   </div>
@@ -528,7 +543,7 @@ export default async function HomePage() {
               <Link
                 href={`/restaurants/${spotlightLead.slug}`}
                 data-cursor="restaurant"
-                className="group flex flex-col overflow-hidden rounded-3xl border border-border-hairline bg-surface-card transition-shadow duration-300 hover:border-accent-coral hover:shadow-[0_24px_54px_-24px_rgba(33,19,33,0.3)] lg:col-span-7"
+                className="glass-card group flex flex-col overflow-hidden rounded-3xl transition-all duration-300 hover:border-accent-primary/60 hover:shadow-[0_24px_54px_-24px_rgba(0,0,0,0.45)] lg:col-span-7"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
                   {spotlightLead.imagePath ? (
@@ -540,7 +555,7 @@ export default async function HomePage() {
                       className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   ) : null}
-                  <span className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-surface-aubergine/90 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-accent-saffron">
+                  <span className="glass-pill absolute left-4 top-4 inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-accent-saffron">
                     <Compass className="h-3 w-3 text-accent-coral" aria-hidden="true" />
                     {CITY_LABELS[spotlightLead.city as City] ?? spotlightLead.city}
                   </span>
@@ -559,20 +574,20 @@ export default async function HomePage() {
                         {spotlightLead.rating.toFixed(1)}
                       </span>
                       {spotlightLead.supportsJain ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-diet-jain/10 px-2.5 py-0.5 text-[11px] font-medium text-diet-jain">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-diet-jain/35 bg-diet-jain/12 px-2.5 py-0.5 text-[11px] font-medium text-diet-jain">
                           <Sprout className="h-3 w-3" aria-hidden="true" />
                           Jain friendly
                         </span>
                       ) : null}
                     </div>
-                    <h3 className="font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary group-hover:text-accent-coral">
+                    <h3 className="font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary group-hover:text-accent-saffron">
                       {spotlightLead.name}
                     </h3>
                     <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
                       {spotlightLead.description}
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent-coral">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent-saffron">
                     Inspect menu &amp; exploded dish view
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </span>
@@ -585,7 +600,7 @@ export default async function HomePage() {
                     key={r.slug}
                     href={`/restaurants/${r.slug}`}
                     data-cursor="restaurant"
-                    className="group flex flex-1 flex-col overflow-hidden rounded-3xl border border-border-hairline bg-surface-card transition-shadow duration-300 hover:border-accent-coral hover:shadow-[0_18px_40px_-22px_rgba(33,19,33,0.28)] sm:flex-row lg:flex-col"
+                    className="glass-card group flex flex-1 flex-col overflow-hidden rounded-3xl transition-all duration-300 hover:border-accent-primary/60 hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)] sm:flex-row lg:flex-col"
                   >
                     <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-subtle sm:w-48 lg:aspect-[16/9] lg:w-full">
                       {r.imagePath ? (
@@ -612,14 +627,14 @@ export default async function HomePage() {
                             {r.rating.toFixed(1)}
                           </span>
                         </div>
-                        <h3 className="font-display text-xl font-medium text-ink-primary group-hover:text-accent-coral">
+                        <h3 className="font-display text-xl font-medium text-ink-primary group-hover:text-accent-saffron">
                           {r.name}
                         </h3>
                         <p className="line-clamp-2 text-xs leading-relaxed text-ink-secondary">
                           {r.description}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-accent-coral">
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-accent-saffron">
                         Open kitchen <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                       </span>
                     </div>
@@ -631,11 +646,11 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* CHAPTER 05 — Muted Mauve Intelligence Architecture Index */}
-      <section className="border-t border-border-hairline bg-surface-sage/75">
+      {/* CHAPTER 05 — Smoked Plum Intelligence Architecture Index */}
+      <section className="border-t border-border-hairline bg-surface-sage">
         <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
           <div className="mb-10 max-w-2xl space-y-2">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-saffron">
               04 · Intelligence Architecture
             </p>
             <h2 className="font-display text-3xl font-medium tracking-[-0.025em] text-ink-primary sm:text-4xl">
@@ -643,16 +658,16 @@ export default async function HomePage() {
             </h2>
           </div>
 
-          <div className="divide-y divide-border-strong/70 border-y border-border-strong/70">
+          <div className="divide-y divide-border-hairline border-y border-border-hairline">
             {CONCIERGE_CAPABILITIES.map(
               ({ href, icon: Icon, eyebrow, title, body }) => (
                 <Link
                   key={title}
                   href={href}
-                  className="group grid items-center gap-4 py-6 transition-colors hover:bg-surface-card/70 sm:grid-cols-12 sm:px-4"
+                  className="group grid items-center gap-4 py-6 transition-colors hover:bg-surface-card/65 sm:grid-cols-12 sm:px-4"
                 >
                   <div className="flex items-center gap-3 sm:col-span-4">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface-card text-surface-aubergine transition-colors group-hover:bg-surface-aubergine group-hover:text-accent-saffron">
+                    <span className="glass-pill inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-accent-primary transition-colors group-hover:border-accent-primary/60 group-hover:bg-accent-primary group-hover:text-[var(--theme-on-accent)]">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -669,7 +684,7 @@ export default async function HomePage() {
                   </p>
                   <div className="flex sm:col-span-1 sm:justify-end">
                     <ArrowUpRight
-                      className="h-5 w-5 text-ink-secondary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-coral"
+                      className="h-5 w-5 text-ink-secondary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-saffron"
                       aria-hidden="true"
                     />
                   </div>
@@ -681,9 +696,9 @@ export default async function HomePage() {
       </section>
 
       {/* CHAPTER 06 — Final CTA */}
-      <section className="bg-surface-canvas">
+      <section className="editorial-grid-bg border-t border-border-hairline bg-surface-canvas">
         <div className="mx-auto w-full max-w-5xl px-4 py-16 text-center sm:px-6 lg:py-24">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-coral">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-saffron">
             Ready to Order Safely
           </p>
           <h2 className="mx-auto mt-3 max-w-2xl font-display text-4xl font-medium leading-[1.08] tracking-[-0.03em] text-ink-primary sm:text-5xl">

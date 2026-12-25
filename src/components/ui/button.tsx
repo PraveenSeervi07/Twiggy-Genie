@@ -13,17 +13,17 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "venom-cta bg-surface-aubergine text-surface-canvas border border-surface-aubergine shadow-[0_3px_10px_rgba(33,19,33,0.22)] hover:border-accent-coral active:bg-surface-aubergine-deep",
+    "venom-cta bg-accent-primary text-[var(--theme-on-accent)] font-semibold border border-accent-primary/90 shadow-[0_8px_24px_-8px_rgba(201,82,43,0.42)] hover:border-accent-coral",
   secondary:
-    "bg-surface-card text-ink-primary border border-border-strong hover:bg-surface-subtle hover:border-accent-coral/60",
+    "glass-pill text-ink-primary font-medium hover:border-accent-primary/55 hover:text-accent-primary",
   warm:
-    "bg-accent-coral text-white border border-accent-coral shadow-[0_3px_10px_rgba(229,108,67,0.28)] hover:bg-accent-terracotta active:bg-[#A63D1B]",
+    "bg-accent-terracotta text-white font-semibold border border-accent-coral/80 shadow-[0_6px_20px_-6px_rgba(201,82,43,0.4)] hover:bg-[#8A2F14] active:bg-[#73260F]",
   saffron:
-    "bg-accent-saffron text-surface-aubergine border border-accent-saffron shadow-[0_2px_8px_rgba(241,199,91,0.3)] hover:bg-[#E7B83E]",
+    "bg-accent-primary text-[var(--theme-on-accent)] font-semibold border border-accent-primary shadow-[0_6px_18px_-6px_rgba(201,82,43,0.35)] hover:opacity-90",
   ghost:
-    "bg-transparent text-ink-primary border border-transparent hover:bg-surface-subtle",
+    "bg-transparent text-ink-primary border border-transparent hover:bg-surface-subtle/75",
   destructive:
-    "bg-safety-block text-white border border-safety-block hover:bg-[#7F1D1D] active:bg-[#651717]",
+    "bg-[#991B1B] text-white border border-red-500/40 hover:bg-[#7F1D1D] active:bg-[#651717]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -45,8 +45,8 @@ export function buttonVariants({
 }: ButtonStyleOptions = {}): string {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] transition-all duration-200 select-none whitespace-nowrap",
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral",
-    "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary",
+    "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className,

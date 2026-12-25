@@ -195,7 +195,7 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
 
       <VenomButton
         type="submit"
-        variant="aubergine"
+        variant="saffron"
         disabled={submitting}
         className="w-full"
       >
@@ -244,8 +244,8 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
         )}
       </p>
 
-      <div className="rounded-xl border border-border-hairline bg-surface-subtle/70 px-4 py-3 text-xs leading-relaxed text-ink-secondary">
-        For local judge testing, configure{" "}
+      <div className="rounded-xl border border-border-hairline bg-surface-subtle/60 px-4 py-3 text-xs leading-relaxed text-ink-secondary">
+        Create your own account above, or configure{" "}
         <code className="font-mono text-ink-primary">DEMO_USER_EMAIL</code> and{" "}
         <code className="font-mono text-ink-primary">DEMO_USER_PASSWORD</code> in
         your environment before running{" "}

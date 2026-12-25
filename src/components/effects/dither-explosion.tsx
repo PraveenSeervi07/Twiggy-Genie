@@ -12,7 +12,7 @@ export function DitherExplosion() {
   const [burst, setBurst] = React.useState(false);
 
   return (
-    <div className="rounded-3xl border border-border-hairline bg-surface-card p-5 shadow-sm">
+    <div className="glass-card rounded-3xl p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent-coral">
@@ -27,7 +27,7 @@ export function DitherExplosion() {
           type="button"
           onClick={() => setBurst((b) => !b)}
           aria-pressed={burst}
-          className="rounded-full bg-surface-aubergine px-3.5 py-1.5 text-xs font-semibold text-ink-inverse transition-colors hover:bg-accent-coral"
+          className="rounded-full bg-accent-primary px-3.5 py-1.5 text-xs font-semibold text-[var(--theme-on-accent)] transition-opacity hover:opacity-90"
         >
           {burst ? "Reassemble" : "Burst"}
         </button>
@@ -35,7 +35,7 @@ export function DitherExplosion() {
 
       <div
         aria-hidden="true"
-        className="mt-4 grid grid-cols-8 gap-1.5 rounded-2xl bg-surface-aubergine p-4"
+        className="mt-4 grid grid-cols-8 gap-1.5 rounded-2xl border border-border-hairline bg-surface-subtle/75 p-4"
       >
         {CELLS.map((idx) => {
           const row = Math.floor(idx / 8);

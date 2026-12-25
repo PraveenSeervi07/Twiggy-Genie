@@ -1,4 +1,4 @@
-import { prisma } from "@/server/db";
+import { INTERACTIVE_TX_OPTIONS, prisma } from "@/server/db";
 import { inrToPaise, type Allergen, type City, type DietaryType } from "@/lib/domain/catalog";
 import type { UpdatePreferencesInput } from "@/server/validation/preferences";
 import { isDietaryType } from "./safety-policy";
@@ -93,7 +93,7 @@ export async function updateUserPreferences(
         });
       }
     }
-  });
+  }, INTERACTIVE_TX_OPTIONS);
 
   return getUserPreferences(userId);
 }

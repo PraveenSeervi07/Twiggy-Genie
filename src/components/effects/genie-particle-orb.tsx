@@ -17,7 +17,7 @@ export function GenieParticleOrb({ active = false }: { active?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-[#3E263E] bg-surface-aubergine shadow-[0_14px_32px_-12px_rgba(33,19,33,0.45)]"
+      className="glass-panel mx-auto flex h-24 w-24 items-center justify-center rounded-full"
     >
       <svg
         viewBox="0 0 120 120"

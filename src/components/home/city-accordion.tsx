@@ -42,9 +42,9 @@ export function CityAccordion({
             data-cursor="restaurant"
             onMouseEnter={() => setActiveSlug(item.citySlug)}
             onFocus={() => setActiveSlug(item.citySlug)}
-            className={`group relative flex min-h-36 flex-col justify-end overflow-hidden rounded-2xl border p-4 transition-[flex-grow,box-shadow,border-color] duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral md:min-h-0 ${
+            className={`group relative flex min-h-36 flex-col justify-end overflow-hidden rounded-2xl border p-4 transition-[flex-grow,box-shadow,border-color] duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-saffron md:min-h-0 ${
               isActive
-                ? "border-accent-coral md:flex-[2.8] md:shadow-[0_20px_40px_-18px_rgba(33,19,33,0.45)]"
+                ? "border-accent-saffron/70 md:flex-[2.8] md:shadow-[0_24px_50px_-18px_rgba(0,0,0,0.85)]"
                 : "border-border-hairline md:flex-1"
             }`}
           >
@@ -59,7 +59,7 @@ export function CityAccordion({
             ) : (
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-br from-[#211321] via-[#3B213A] to-[#6E3426]"
+                className="absolute inset-0 bg-gradient-to-br from-[#17111A] via-[#2A1A2D] to-[#4A2218]"
               />
             )}
 
@@ -67,30 +67,30 @@ export function CityAccordion({
               aria-hidden="true"
               className={`absolute inset-0 transition-opacity duration-300 ${
                 isActive
-                  ? "bg-gradient-to-t from-[#150B15]/90 via-[#211321]/35 to-transparent"
-                  : "bg-gradient-to-t from-[#150B15]/90 via-[#211321]/55 to-[#211321]/35"
+                  ? "bg-gradient-to-t from-[#09070B]/92 via-[#151018]/35 to-transparent"
+                  : "bg-gradient-to-t from-[#09070B]/92 via-[#151018]/60 to-[#151018]/35"
               }`}
             />
 
-            <div className="relative z-10 flex items-end justify-between gap-2 text-surface-canvas">
+            <div className="relative z-10 flex items-end justify-between gap-2 text-[#F7F1E8]">
               <div className="min-w-0">
-                <p className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-accent-saffron">
-                  <Compass className="h-3 w-3 shrink-0 text-accent-coral" aria-hidden="true" />
+                <p className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F1C75B]">
+                  <Compass className="h-3 w-3 shrink-0 text-[#EE754C]" aria-hidden="true" />
                   <span>{item.cityLabel}</span>
                 </p>
                 <p className="mt-1 truncate font-display text-lg font-medium leading-tight text-white">
                   {isActive ? item.restaurantName : item.cityLabel}
                 </p>
                 {isActive ? (
-                  <p className="mt-0.5 truncate text-xs text-ink-inverse-muted">
+                  <p className="mt-0.5 truncate text-xs text-[#CFC4BA]">
                     {item.locality} · {item.restaurantCount} kitchens ·{" "}
-                    <span className="text-accent-saffron">{item.sourceLabel}</span>
+                    <span className="text-[#F1C75B]">{item.sourceLabel}</span>
                   </p>
                 ) : null}
               </div>
               {isActive ? (
                 <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-accent-saffron"
+                  className="h-4 w-4 shrink-0 text-[#F1C75B]"
                   aria-hidden="true"
                 />
               ) : null}
