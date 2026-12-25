@@ -19,7 +19,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatInr } from "@/lib/domain/catalog";
 import type { ConciergeCard } from "@/server/ai/orchestrator";
 import type { CartDto } from "@/server/services/cart-service";
-import type { RestaurantSearchResult } from "@/server/services/catalog-service";
+import type {
+  RestaurantMenuResult,
+  RestaurantSearchResult,
+} from "@/server/services/catalog-service";
 import type { OrderDto, OrderPreviewDto } from "@/server/services/order-service";
 import type { RecommendationResult } from "@/server/services/recommendation-service";
 
@@ -147,6 +150,60 @@ export function ConciergeCardView({ card }: { card: ConciergeCard }) {
             </p>
           </Link>
         ))}
+      </div>
+    );
+  }
+
+  if (card.kind === "menu") {
+    const menu = card.data as RestaurantMenuResult;
+    if (!menu.restaurant) return null;
+    return (
+      <div className="mt-2 space-y-3 rounded-xl border border-border-hairline bg-surface-canvas p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-accent-primary">
+              Verified Safe Menu · {menu.restaurant.locality}
+            </p>
+            <Link
+              href={`/restaurants/${menu.restaurant.slug}`}
+              className="font-display text-lg font-medium text-ink-primary hover:text-accent-primary"
+            >
+              {menu.restaurant.name}
+            </Link>
+          </div>
+          <span className="font-mono text-xs text-ink-secondary">
+            {menu.safeDishes.length} safe · {menu.restrictedCount} filtered
+          </span>
+        </div>
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {menu.safeDishes.slice(0, 6).map((dish) => (
+            <div
+              key={dish.id}
+              className="flex flex-col justify-between gap-2 rounded-lg border border-border-hairline bg-surface-card p-3 text-xs"
+            >
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-ink-primary">{dish.name}</span>
+                  <span className="font-mono font-semibold text-ink-primary">
+                    {formatInr(dish.pricePaise)}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <DietaryBadge type={dish.dietaryType} />
+                  <AllergenConfidenceBadge confidence={dish.allergenConfidence} />
+                </div>
+              </div>
+              <AddToCartButton
+                dishId={dish.id}
+                dishName={dish.name}
+                isRestaurantOpen={menu.restaurant.isOpen}
+                isAvailable={true}
+                safetyStatus={dish.safety.status}
+                safetyReasons={dish.safety.reasons}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

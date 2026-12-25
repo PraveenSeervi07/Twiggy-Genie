@@ -1,4 +1,6 @@
 export const ORDER_STATUSES = [
+  "placed",
+  "accepted",
   "confirmed",
   "preparing",
   "out_for_delivery",
@@ -9,6 +11,8 @@ export const ORDER_STATUSES = [
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  placed: "Placed",
+  accepted: "Accepted by Kitchen",
   confirmed: "Confirmed",
   preparing: "Preparing",
   out_for_delivery: "Out for delivery",
@@ -17,11 +21,15 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 };
 
 export const CANCELLABLE_STATUSES: readonly OrderStatus[] = [
+  "placed",
+  "accepted",
   "confirmed",
   "preparing",
 ] as const;
 
 export const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  placed: ["accepted", "preparing", "cancelled"],
+  accepted: ["preparing", "cancelled"],
   confirmed: ["preparing", "cancelled"],
   preparing: ["out_for_delivery", "cancelled"],
   out_for_delivery: ["delivered"],
@@ -52,6 +60,8 @@ export function canCancelOrder(status: string): boolean {
 }
 
 export function getNextDemoStatus(current: string): OrderStatus | null {
+  if (current === "placed") return "accepted";
+  if (current === "accepted") return "preparing";
   const idx = (DEMO_PROGRESSION_SEQUENCE as readonly string[]).indexOf(current);
   if (idx === -1 || idx >= DEMO_PROGRESSION_SEQUENCE.length - 1) {
     return null;

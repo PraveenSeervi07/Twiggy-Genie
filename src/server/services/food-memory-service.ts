@@ -6,9 +6,12 @@ import { sanitizeUntrustedText } from "@/server/ai/prompt-safety";
 
 export const MEMORY_CATEGORIES = [
   "cuisine",
-  "category",
   "dish",
+  "restaurant",
+  "spice",
+  "category",
   "budget",
+  "delivery",
   "note",
 ] as const;
 
@@ -222,16 +225,35 @@ export async function clearAllFoodMemory(userId: string): Promise<number> {
 }
 
 const CUISINE_PATTERNS: ReadonlyArray<{ label: string; pattern: RegExp }> = [
-  { label: "South Indian", pattern: /\b(south\s+indian|dosa|idli|pongal|uttapam)\b/i },
-  { label: "North Indian", pattern: /\b(north\s+indian|paneer|dal|naan|roti|thali)\b/i },
+  { label: "South Indian", pattern: /\b(south\s+indian|dosa|idli|pongal|uttapam|kaapi)\b/i },
+  { label: "North Indian", pattern: /\b(north\s+indian|paneer|dal|naan|roti|kulcha|chole)\b/i },
   { label: "Biryani", pattern: /\bbiryani\b/i },
+  { label: "Coastal", pattern: /\b(coastal|malvani|surmai|konkani|meen)\b/i },
+  { label: "Pan-Asian", pattern: /\b(pan[- ]?asian|tofu|noodle|sesame|wok)\b/i },
   { label: "Healthy Bowls", pattern: /\b(salad|bowl|millet|quinoa)\b/i },
+  { label: "Gujarati", pattern: /\b(gujarati|khichdi|dhokla)\b/i },
+  { label: "Maharashtrian", pattern: /\b(maharashtrian|thalipeeth)\b/i },
 ];
 
+const SPICE_PATTERNS: ReadonlyArray<{ label: string; pattern: RegExp }> = [
+  { label: "Mild spice", pattern: /\b(mild\s*spice|mild|less\s*spic[ey]|not\s*spic[ey]|kam\s*teekha|halka\s*masala)\b/i },
+  { label: "Spicy", pattern: /\b(extra\s*spic[ey]|very\s*spic[ey]|spicy|teekha|mirchi|chatpata)\b/i },
+  { label: "Medium spice", pattern: /\b(medium\s*spice|balanced\s*spice)\b/i },
+];
+
+const DELIVERY_PATTERNS: ReadonlyArray<{ label: string; pattern: RegExp }> = [
+  { label: "Fast prep (<= 25 min)", pattern: /\b(quick|fast|urgent|jaldi|express)\b/i },
+];
+
+// Sensitive health/dietary/allergen strings MUST NEVER be stored as implicit learned memory.
+const SENSITIVE_DIET_OR_ALLERGEN_REGEX =
+  /\b(jain|veg|vegetarian|eggetarian|non[- ]?veg|allerg|peanut|dairy|gluten|tree[- ]?nut|shellfish|soy|sesame|mustard)\b/i;
+
 /**
- * Learns non-sensitive food preferences (cuisine, budget) ONLY when the user
- * has explicitly enabled `foodMemoryConsent`. Never stores dietary/allergen
- * exclusions here (those live in User.dietaryPreference & UserAllergenExclusion).
+ * Learns non-sensitive food preferences (cuisine, spice, delivery, budget) ONLY
+ * when the user has explicitly enabled `foodMemoryConsent`. Never infers
+ * sensitive dietary preferences or allergen exclusions here (those live strictly
+ * in `User.dietaryPreference` and `UserAllergenExclusion`).
  */
 export async function learnFromMessageIfConsented(
   userId: string,
@@ -253,15 +275,72 @@ export async function learnFromMessageIfConsented(
     }
   }
 
-  const budgetMatch = /(?:under|below|max|within|<=|₹\s*|rs\.?\s*)\s*(?:₹|rs\.?)?\s*(\d{2,5})/i.exec(
-    message,
-  );
+  for (const { label, pattern } of SPICE_PATTERNS) {
+    if (pattern.test(message)) {
+      await upsertFoodMemoryItem(userId, {
+        category: "spice",
+        value: label,
+        source: "learned",
+      }).catch(() => {});
+    }
+  }
+
+  for (const { label, pattern } of DELIVERY_PATTERNS) {
+    if (pattern.test(message)) {
+      await upsertFoodMemoryItem(userId, {
+        category: "delivery",
+        value: label,
+        source: "learned",
+      }).catch(() => {});
+    }
+  }
+
+  const budgetMatch =
+    /(?:under|below|max|within|budget|ke\s+andar|se\s+kam|<=|₹\s*|rs\.?\s*)\s*(?:₹|rs\.?)?\s*(\d{2,5})/i.exec(
+      message,
+    );
   if (budgetMatch?.[1]) {
     const val = Number(budgetMatch[1]);
     if (Number.isFinite(val) && val >= 50 && val <= 10_000) {
       await upsertFoodMemoryItem(userId, {
         category: "budget",
         value: `Under ₹${val}`,
+        source: "learned",
+      }).catch(() => {});
+    }
+  }
+}
+
+/**
+ * Records repeated restaurant/dish signals ONLY after explicit consent and
+ * a confirmed order. Never stores dietary or allergen claims.
+ */
+export async function learnFromOrderIfConsented(params: {
+  userId: string;
+  restaurantName: string;
+  dishNames: readonly string[];
+}): Promise<void> {
+  const user = await prisma.user.findUnique({
+    where: { id: params.userId },
+    select: { foodMemoryConsent: true },
+  });
+  if (!user?.foodMemoryConsent) return;
+
+  const restName = sanitizeUntrustedText(params.restaurantName, 80);
+  if (restName && !SENSITIVE_DIET_OR_ALLERGEN_REGEX.test(restName)) {
+    await upsertFoodMemoryItem(params.userId, {
+      category: "restaurant",
+      value: restName,
+      source: "learned",
+    }).catch(() => {});
+  }
+
+  for (const rawDish of params.dishNames.slice(0, 2)) {
+    const dishName = sanitizeUntrustedText(rawDish, 80);
+    if (dishName && !SENSITIVE_DIET_OR_ALLERGEN_REGEX.test(dishName)) {
+      await upsertFoodMemoryItem(params.userId, {
+        category: "dish",
+        value: dishName,
         source: "learned",
       }).catch(() => {});
     }

@@ -6,7 +6,7 @@ import {
 } from "@/server/http/json";
 import { assertSameOrigin } from "@/server/security/csrf";
 import { checkRateLimit, getClientIp } from "@/server/security/rate-limit";
-import { runConciergeTurn } from "@/server/ai/orchestrator";
+import { runConciergeTurn, type ConciergeCard } from "@/server/ai/orchestrator";
 import {
   appendMessage,
   createConversation,
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
 
     let conversationId = input.conversationId;
     let history: Array<{ role: "user" | "assistant"; content: string }> = [];
+    let priorCards: ConciergeCard[] = [];
 
     if (conversationId) {
       const existing = await getConversationWithMessages(user.id, conversationId);
@@ -46,6 +47,10 @@ export async function POST(request: Request) {
           role: m.role as "user" | "assistant",
           content: m.content,
         }));
+      priorCards = existing.messages
+        .filter((m) => m.role === "assistant" && Array.isArray(m.cards))
+        .slice(-4)
+        .flatMap((m) => m.cards as ConciergeCard[]);
     } else {
       const created = await createConversation(user.id, input.message.slice(0, 60));
       conversationId = created.id;
@@ -82,6 +87,7 @@ export async function POST(request: Request) {
             conversationId: resolvedConversationId,
             message: input.message,
             history,
+            priorCards,
             idempotencyKey: turnIdempotencyKey,
             onEvent: (event) => {
               sendSse(event);

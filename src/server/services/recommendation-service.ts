@@ -17,6 +17,11 @@ import {
   type SafetyProfile,
 } from "./safety-policy";
 
+export interface RecommendationMemoryHint {
+  category: string;
+  value: string;
+}
+
 export interface RecommendationQuery {
   city?: City;
   query?: string;
@@ -27,6 +32,9 @@ export interface RecommendationQuery {
   openOnly?: boolean;
   includeNeedsVerification?: boolean;
   limit?: number;
+  memoryHints?: readonly RecommendationMemoryHint[];
+  contextTags?: readonly string[];
+  contextLabel?: string;
 }
 
 export interface RecommendedDishItem {
@@ -297,6 +305,66 @@ export async function recommendDishes(
       maxPricePaise,
     });
 
+    // Safe, bounded personalization & context bonus (+0..10 total), applied strictly
+    // AFTER dietary and allergen blocking rules have already passed.
+    let personalBonus = 0;
+    const bonusReasons: string[] = [];
+    const searchable = [
+      dish.name,
+      dish.description,
+      dish.category,
+      dish.restaurant.name,
+      dish.restaurant.cuisineTags,
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    if (input.memoryHints && input.memoryHints.length > 0 && safety.status === "safe") {
+      for (const mem of input.memoryHints) {
+        const valLower = mem.value.toLowerCase();
+        if (mem.category === "cuisine") {
+          const token = valLower.replace(/\s+/g, "_");
+          if (searchable.includes(valLower) || searchable.includes(token)) {
+            personalBonus += 5;
+            bonusReasons.push(`Matches your saved ${mem.value} preference`);
+            break;
+          }
+        } else if (mem.category === "restaurant" && dish.restaurant.name.toLowerCase().includes(valLower)) {
+          personalBonus += 5;
+          bonusReasons.push(`Previously favored kitchen (${dish.restaurant.name})`);
+          break;
+        } else if (mem.category === "dish" && dish.name.toLowerCase().includes(valLower)) {
+          personalBonus += 4;
+          bonusReasons.push(`Matches your saved dish preference (${mem.value})`);
+          break;
+        } else if (mem.category === "spice" && dish.spiceLevel !== null) {
+          if (
+            (valLower.includes("mild") && dish.spiceLevel <= 1) ||
+            (valLower.includes("spicy") && dish.spiceLevel >= 2) ||
+            (valLower.includes("medium") && dish.spiceLevel === 1)
+          ) {
+            personalBonus += 3;
+            bonusReasons.push(`Matches your ${mem.value} preference`);
+            break;
+          }
+        }
+      }
+    }
+
+    if (input.contextTags && input.contextTags.length > 0 && safety.status === "safe") {
+      const matchedTag = input.contextTags.find((tag) => searchable.includes(tag.toLowerCase()));
+      if (matchedTag) {
+        personalBonus += 3;
+        bonusReasons.push(
+          input.contextLabel
+            ? `Fits ${input.contextLabel}`
+            : `Great fit right now (${matchedTag})`,
+        );
+      }
+    }
+
+    const finalScore = clampScore(scored.score + Math.min(10, personalBonus));
+
     const mapped: RecommendedDishItem = {
       dishId: dish.id,
       dishSlug: dish.slug,
@@ -325,8 +393,8 @@ export async function recommendDishes(
         isOpen: dish.restaurant.isOpen,
         supportsJain: dish.restaurant.supportsJain,
       },
-      matchScore: scored.score,
-      reasons: scored.reasons,
+      matchScore: finalScore,
+      reasons: [...scored.reasons, ...bonusReasons],
     };
 
     if (safety.status === "safe") {

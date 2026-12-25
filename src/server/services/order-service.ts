@@ -25,6 +25,7 @@ import type {
 import type { AuditChannel } from "./audit-service";
 import { recordAuditEvent } from "./audit-service";
 import { getCart, invalidateActiveConfirmations } from "./cart-service";
+import { learnFromOrderIfConsented } from "./food-memory-service";
 import { getUserPreferences } from "./preferences-service";
 import { evaluateDishSafety, resolveEffectivePolicy } from "./safety-policy";
 
@@ -747,6 +748,12 @@ export async function placeOrder(
       highValueVerified: createdOrder.highValueVerified,
     },
   });
+
+  await learnFromOrderIfConsented({
+    userId,
+    restaurantName: createdOrder.restaurant.name,
+    dishNames: createdOrder.items.map((item) => item.dishName),
+  }).catch(() => {});
 
   return createdOrder;
 }

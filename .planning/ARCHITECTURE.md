@@ -1,24 +1,24 @@
 # Technical Architecture: Twiggy Genie
 
-**Date:** 2026-12-23
-**Informed by:** `database-architect`, `api-design-principles`, `mcp-builder`, `nodejs-backend-patterns`, `api-security-best-practices`, and `react-patterns` skills.
+**Original Design Date:** 2026-12-23
+**Synchronized Status (2026-12-25):** Updated on `chore/postgresql-production-db` to reflect the implemented **Neon PostgreSQL** database, **23 Prisma models**, Dual-Theme UI, and current API/MCP layout. For the canonical implemented architecture, see root **[`ARCHITECTURE.md`](../ARCHITECTURE.md)**.
 
 ---
 
-## 1. Stack Evaluation (Zero-Cost, Local-First)
+## 1. Stack Evaluation (Zero-Cost, Implemented)
 
-| Layer | Technology Choice | Evaluation & Tradeoffs |
+| Layer | Technology Choice | Implementation & Notes |
 |-------|------------------|------------------------|
-| **Framework** | **Next.js (App Router) + TypeScript** | Strong SSR/Server Components for editorial catalog speed + unified Route Handlers for REST, `/api/mcp`, and `/api/eval/*`. Single codebase minimizes deployment/demo friction. |
-| **Runtime** | **Node.js (v22 LTS recommended; local machine is `v26.13.1`)** | **Risk flagged:** Verify Prisma SQLite engine & Next.js native dependencies under Node 26 before Phase 1 install; add `.nvmrc` if any native addon fails on Node 26. |
-| **Database & ORM** | **SQLite + Prisma ORM** | Zero setup, zero cost, single local file (`prisma/dev.db`), real ACID transactions (`prisma.$transaction`) for atomic confirmation-token consumption & order creation, strict foreign keys & migrations. Note: SQLite lacks native `enum` and `JSONB` GIN indexes — enforce enums via TypeScript/Zod + application checks, and model relations cleanly (e.g., `DishAllergen` join table instead of comma-separated strings!). Single-writer limitation is completely fine for local competition deployment; swap path to PostgreSQL is straightforward via Prisma. |
-| **MCP Server** | **Official MCP TypeScript SDK (`@modelcontextprotocol/sdk`)** | Standard Streamable HTTP transport (`StreamableHTTPServerTransport`), stateless mode (`sessionIdGenerator: undefined`, `enableJsonResponse: true`), Zod input/output schemas, structured tool responses + annotations. *Note: Verify exact installed SDK v1/v2 import paths during Phase 6 install.* |
-| **AI Model** | **Gemini API (`@google/genai`) + Local Deterministic Fallback** | Uses official Google GenAI SDK when `GEMINI_API_KEY` is configured (free-tier compatible; model configurable via `GEMINI_MODEL`). When missing/offline/rate-limited, automatically runs a clearly labeled deterministic local intent-and-tool orchestrator (`mode: "local_fallback"`) so 100% of flows and ≥25 eval intents run offline for judges. |
-| **Styling & UI** | **Tailwind CSS + minimal accessible primitives (Radix UI Dialog/Tabs/Accordion as needed)** | Zero paid templates, tiny footprint, strict design-token mapping via CSS variables. |
-| **Validation** | **Zod** | Single source of truth for REST inputs, MCP tool inputs/outputs, AI tool calls, env config, and eval case specs. |
-| **Auth & Crypto** | **Node `crypto` (`scrypt` / `randomBytes` / `timingSafeEqual` / `sha256`)** | Zero native C++ build friction (critical on Node 26!). Use Argon2id *only* if clean prebuild installs cleanly; otherwise `crypto.scrypt` with high cost parameters + random 16-byte salt satisfies strong passphrase hashing with zero native risk. |
-| **Rate Limiting** | **In-process sliding-window limiter (with clean interface for future Redis)** | Zero-infra for local/single-node competition runs; explicitly documented as per-process. |
-| **Testing** | **Vitest (unit/integration) + Playwright (E2E/visual) + MCP Inspector** | Free, fast, TypeScript-native. |
+| **Framework** | **Next.js 15 (App Router) + React 19 + TypeScript 5** | SSR/Server Components for editorial catalog speed + unified Route Handlers for REST (`/api/v1/*`), `/api/mcp`, and `/api/v1/evals`. |
+| **Runtime** | **Node.js (v22 LTS / v26; verified locally on `v26.13.1`)** | Verified with Next.js 15 and Prisma 6 (`@prisma/client ^6`) using Node `crypto.scrypt` to avoid native C++ build addons. |
+| **Database & ORM** | **Neon PostgreSQL + Prisma ORM (`provider = "postgresql"`)** | Migrated from initial Phase 1–4 SQLite (`file:./dev.db`; legacy migrations archived in `prisma/migrations-sqlite-backup/`) to PostgreSQL (`20261225143000_postgresql_baseline`) with pooled `DATABASE_URL` (`pgbouncer=true` normalized in `src/server/db.ts`) and unpooled `DIRECT_URL` for migrations. Real ACID transactions (`INTERACTIVE_TX_OPTIONS`) guard confirmation claims & order creation. |
+| **MCP Server** | **Official MCP TypeScript SDK (`@modelcontextprotocol/sdk`)** | Stateless Streamable HTTP transport (`WebStandardStreamableHTTPServerTransport` with `sessionIdGenerator: undefined`, `enableJsonResponse: true`), Zod input schemas, and SHA-256 Bearer auth (`McpApiToken`). |
+| **AI Model** | **Gemini API (`@google/genai`) + Local Deterministic Fallback** | Uses official Google GenAI SDK when `GEMINI_API_KEY` is configured (`GEMINI_MODEL`, default `gemini-2.5-flash`). When missing or pre-stream unavailable, automatically runs the deterministic local intent/DAG orchestrator (`mode: "local_fallback"`). |
+| **Styling & UI** | **Tailwind CSS v4 + CSS Variables (Dark + Light + System + Glassmorphism)** | Zero paid templates; dual-theme design tokens in `src/app/globals.css` with frosted `.glass-*` utilities and zero-flash `<head>` boot script. |
+| **Validation** | **Zod** | Single source of truth for REST inputs, MCP tool inputs, AI tool calls, and `src/server/env.ts`. |
+| **Auth & Crypto** | **Node `crypto` (`scrypt` / `randomBytes` / `timingSafeEqual` / `sha256`)** | Zero native C++ build friction; `scrypt` (`N=16384, r=8, p=1`) + 16-byte random salt + SHA-256 hashed sessions/tokens. |
+| **Rate Limiting** | **In-process sliding-window limiter** | Bounded per-process `RateLimiter` (`src/server/security/rate-limit.ts`). |
+| **Testing** | **Vitest (18 unit suites + 12 integration suites)** | 103 unit tests passing; 5 PostgreSQL-ready integration suites + 7 legacy `file:` SQLite suites pending PostgreSQL test-harness update. |
 
 ---
 
@@ -51,8 +51,8 @@ flowchart TD
   end
 
   subgraph Data["Persistence Layer"]
-    PRISMA["Prisma Client"]
-    SQLITE[("SQLite DB (prisma/dev.db)")]
+    PRISMA["Prisma Client (pgbouncer=true)"]
+    PG[("Neon PostgreSQL")]
   end
 
   WEB --> REST
@@ -70,7 +70,7 @@ flowchart TD
   EVAL_SVC --> AI_SVC & MCP_EP & SAFE_SVC & ORD_SVC
 
   DISC_SVC & CART_SVC & ORD_SVC --> SAFE_SVC
-  AUTH_SVC & DISC_SVC & CART_SVC & ORD_SVC & REC_SVC & EVAL_SVC --> PRISMA --> SQLITE
+  AUTH_SVC & DISC_SVC & CART_SVC & ORD_SVC & REC_SVC & EVAL_SVC --> PRISMA --> PG
 ```
 
 ### Core Architectural Invariant
@@ -78,7 +78,9 @@ flowchart TD
 
 ---
 
-## 3. Proposed Database Schema (SQLite + Prisma)
+## 3. Database Schema Snapshot (Historical Planning Reference -> Now 23 PostgreSQL Models)
+
+> **Synchronization Note:** The schema below reflects the original 19-model Phase 1 planning snapshot. The active [`prisma/schema.prisma`](../prisma/schema.prisma) uses `provider = "postgresql"` with `url` + `directUrl` and adds `AiIdempotencyRecord`, `AgentTaskPlan`, `AgentTaskStep`, and `FoodMemoryItem` (23 models total), plus `OrderConfirmation.invalidatedAt` / `invalidationReason` and `User.foodMemoryConsent`. See root [`ARCHITECTURE.md`](../ARCHITECTURE.md) § 7 for the current schema inventory.
 
 ### Key Design Decisions
 - **Money**: Stored strictly as integer **paise** (`pricePaise`, `subtotalPaise`, `taxPaise`, `deliveryFeePaise`, `packagingFeePaise`, `totalPaise`). `₹2,000.00 = 200000 paise`. Threshold check: `totalPaise > 200000`.
@@ -488,8 +490,7 @@ model AuditEvent {
 | **MCP Tokens** | `GET/POST /api/v1/mcp-tokens` | Session | List prefixes / create hashed personal Bearer token |
 | **MCP Tokens** | `DELETE /api/v1/mcp-tokens/[id]` | Session | Revoke token |
 | **MCP** | `POST /api/mcp` | Bearer / Session | Streamable HTTP MCP server exposing exact 8 tools |
-| **Eval** | `GET /api/eval/cases` | Session | List ≥25 evaluation cases (filter by category) |
-| **Eval** | `POST /api/eval/runs` | Session | Execute evaluation suite (all or subset of IDs) |
-| **Eval** | `GET /api/eval/runs` | Session | List historical runs |
-| **Eval** | `GET /api/eval/runs/[id]` | Session | Inspect per-case assertions, latency & mode |
-| **Health** | `GET /api/health` | Public | Minimal readiness probe (`{ status: "ok", db: "up", aiMode: "gemini"|"local_fallback" }`, no secrets) |
+| **Eval** | `GET /api/v1/evals`, `POST /api/v1/evals` | Session | Implemented eval endpoint (30 deterministic cases + persisted runs & trend) |
+| **Memory** | `GET/POST/DELETE /api/v1/memory`, `PATCH/DELETE /api/v1/memory/[id]` | Session | Consent-gated adaptive food memory items |
+| **Concierge Timeline** | `GET /api/v1/concierge/timeline` | Session | Recent agent & MCP audit timeline events |
+| **Health** | `GET /api/health` | Public | Minimal readiness probe (`{ status, db, aiMode }`, no secrets) |

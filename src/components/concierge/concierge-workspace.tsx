@@ -27,11 +27,12 @@ import { GenieAsciiPulse } from "@/components/effects/genie-ascii-pulse";
 import { GenieParticleOrb } from "@/components/effects/genie-particle-orb";
 import { FoodMemoryPanel } from "./food-memory-panel";
 import { ActivityTimelinePanel } from "./activity-timeline-panel";
+import { VoiceInputControl } from "./voice-input-control";
 
 const QUICK_PROMPTS = [
   "Find me a Jain dinner under ₹450 in Bengaluru without peanuts",
-  "Recommend quick vegetarian dishes under ₹300 in Mumbai",
-  "Show open restaurants in Hyderabad",
+  "Yaar 350 ke andar koi achha veg dosa suggest karo in Bengaluru",
+  "Actually budget 500 kar do",
   "What is currently in my cart?",
   "Preview my order",
 ] as const;
@@ -55,8 +56,18 @@ export interface ConciergeWorkspaceProps {
   initialMessages: ConciergeMessageDto[];
 }
 
-function ToolTraceAccordion({ trace }: { trace: ToolTraceEntry[] }) {
-  const [open, setOpen] = React.useState(false);
+function ToolTraceAccordion({
+  trace,
+  live = false,
+}: {
+  trace: ToolTraceEntry[];
+  live?: boolean;
+}) {
+  const [open, setOpen] = React.useState(live);
+  React.useEffect(() => {
+    if (live) setOpen(true);
+  }, [live]);
+
   if (trace.length === 0) return null;
 
   return (
@@ -69,7 +80,8 @@ function ToolTraceAccordion({ trace }: { trace: ToolTraceEntry[] }) {
       >
         <Wrench className="h-3 w-3" aria-hidden="true" />
         <span>
-          {trace.length} tool call{trace.length === 1 ? "" : "s"} executed
+          {trace.length} tool call{trace.length === 1 ? "" : "s"}{" "}
+          {trace.some((t) => t.status === "running") ? "(running…)" : "executed"}
         </span>
         {open ? (
           <ChevronUp className="h-3 w-3" aria-hidden="true" />
@@ -80,20 +92,40 @@ function ToolTraceAccordion({ trace }: { trace: ToolTraceEntry[] }) {
 
       {open ? (
         <ul className="mt-2 space-y-1.5 rounded-lg border border-border-hairline bg-surface-subtle/60 p-2.5 font-mono text-[11px] text-ink-secondary">
-          {trace.map((entry, idx) => (
-            <li key={`${entry.toolName}-${idx}`} className="flex flex-wrap gap-x-2 gap-y-0.5">
-              <span
-                className={
-                  entry.ok ? "font-semibold text-accent-primary" : "font-semibold text-safety-block"
-                }
+          {trace.map((entry, idx) => {
+            const isRunning = entry.status === "running";
+            return (
+              <li
+                key={entry.callId ?? `${entry.toolName}-${idx}`}
+                className="flex flex-wrap items-center gap-x-2 gap-y-0.5"
               >
-                {entry.ok ? "✓" : "✕"} {entry.toolName}
-              </span>
-              <span>({entry.latencyMs}ms)</span>
-              {entry.replayed ? <span className="text-accent-warm">[replayed]</span> : null}
-              <span className="text-ink-secondary">{entry.summary}</span>
-            </li>
-          ))}
+                {isRunning ? (
+                  <span className="inline-flex items-center gap-1 font-semibold text-accent-warm">
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                    {entry.toolName}
+                  </span>
+                ) : (
+                  <span
+                    className={
+                      entry.ok
+                        ? "font-semibold text-accent-primary"
+                        : "font-semibold text-safety-block"
+                    }
+                  >
+                    {entry.ok ? "✓" : "✕"} {entry.toolName}
+                  </span>
+                )}
+                {!isRunning ? <span>({entry.latencyMs}ms)</span> : null}
+                {entry.replayed ? <span className="text-accent-warm">[replayed]</span> : null}
+                {entry.sanitizedArgs && Object.keys(entry.sanitizedArgs).length > 0 ? (
+                  <span className="truncate rounded bg-surface-canvas px-1.5 py-0.5 text-[10px] text-ink-secondary">
+                    {JSON.stringify(entry.sanitizedArgs).slice(0, 72)}
+                  </span>
+                ) : null}
+                <span className="text-ink-secondary">{entry.summary}</span>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>
@@ -128,6 +160,7 @@ export function ConciergeWorkspace({
   const [streaming, setStreaming] = React.useState(false);
   const [statusText, setStatusText] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [lastSubmittedPrompt, setLastSubmittedPrompt] = React.useState<string | null>(null);
   const [panelRefreshKey, setPanelRefreshKey] = React.useState(0);
   const endRef = React.useRef<HTMLDivElement>(null);
 
@@ -187,6 +220,7 @@ export function ConciergeWorkspace({
     setStreaming(true);
     setError(null);
     setStatusText("Connecting to concierge…");
+    setLastSubmittedPrompt(trimmed);
     setInput("");
 
     const userMsgId = `local-user-${Date.now()}`;
@@ -283,17 +317,45 @@ export function ConciergeWorkspace({
                   : m,
               ),
             );
-          } else if (parsed.type === "tool_result") {
+          } else if (parsed.type === "tool_call_started") {
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantMsgId
                   ? {
                       ...m,
-                      toolTrace: [...m.toolTrace, parsed.trace],
-                      cards: parsed.card ? [...m.cards, parsed.card] : m.cards,
+                      toolTrace: [
+                        ...m.toolTrace,
+                        {
+                          callId: parsed.callId,
+                          toolName: parsed.toolName,
+                          ok: true,
+                          status: "running",
+                          sanitizedArgs: parsed.sanitizedArgs,
+                          latencyMs: 0,
+                          summary: "Executing…",
+                        },
+                      ],
                     }
                   : m,
               ),
+            );
+          } else if (parsed.type === "tool_result") {
+            setMessages((prev) =>
+              prev.map((m) => {
+                if (m.id !== assistantMsgId) return m;
+                const existingIdx = parsed.callId
+                  ? m.toolTrace.findIndex((t) => t.callId === parsed.callId)
+                  : -1;
+                const nextTrace =
+                  existingIdx >= 0
+                    ? m.toolTrace.map((t, i) => (i === existingIdx ? parsed.trace : t))
+                    : [...m.toolTrace, parsed.trace];
+                return {
+                  ...m,
+                  toolTrace: nextTrace,
+                  cards: parsed.card ? [...m.cards, parsed.card] : m.cards,
+                };
+              }),
             );
           } else if (parsed.type === "notice") {
             setStatusText(parsed.text);
@@ -469,7 +531,10 @@ export function ConciergeWorkspace({
                     <ConciergeCardView key={idx} card={card} />
                   ))}
                   {msg.role === "assistant" ? (
-                    <ToolTraceAccordion trace={msg.toolTrace} />
+                    <ToolTraceAccordion
+                      trace={msg.toolTrace}
+                      live={streaming && msg.id === messages[messages.length - 1]?.id}
+                    />
                   ) : null}
                 </div>
               ))
@@ -485,10 +550,21 @@ export function ConciergeWorkspace({
             {error ? (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-safety-block/30 bg-safety-block-bg px-4 py-3 text-xs text-safety-block"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-safety-block/30 bg-safety-block-bg px-4 py-3 text-xs text-safety-block"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{error}</span>
+                <span className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{error}</span>
+                </span>
+                {lastSubmittedPrompt && !streaming ? (
+                  <button
+                    type="button"
+                    onClick={() => void sendMessage(lastSubmittedPrompt)}
+                    className="rounded-full border border-safety-block/40 px-3 py-1 font-mono text-[11px] font-semibold hover:bg-safety-block/15"
+                  >
+                    Retry message
+                  </button>
+                ) : null}
               </div>
             ) : null}
             <div ref={endRef} />
@@ -499,36 +575,42 @@ export function ConciergeWorkspace({
               e.preventDefault();
               void sendMessage(input);
             }}
-            className="flex items-end gap-2.5 border-t border-border-hairline pt-4"
+            className="space-y-2.5 border-t border-border-hairline pt-4"
           >
-            <div className="flex-1">
-              <label htmlFor="concierge-input" className="sr-only">
-                Ask Twiggy Genie concierge
-              </label>
-              <input
-                id="concierge-input"
-                type="text"
-                maxLength={1000}
-                placeholder="Ask for Jain dinner under ₹450, check your cart, or preview an order…"
-                value={input}
+            <div className="flex flex-wrap items-end gap-2.5">
+              <div className="min-w-[200px] flex-1">
+                <label htmlFor="concierge-input" className="sr-only">
+                  Ask Twiggy Genie concierge
+                </label>
+                <input
+                  id="concierge-input"
+                  type="text"
+                  maxLength={1000}
+                  placeholder="Ask in English, Hinglish, or हिन्दी — e.g. 300 ke andar veg dosa..."
+                  value={input}
+                  disabled={streaming}
+                  onChange={(e) => setInput(e.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-border-hairline bg-surface-canvas px-4 text-sm text-ink-primary placeholder:text-ink-secondary/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+                />
+              </div>
+              <VoiceInputControl
                 disabled={streaming}
-                onChange={(e) => setInput(e.target.value)}
-                className="min-h-11 w-full rounded-xl border border-border-hairline bg-surface-canvas px-4 text-sm text-ink-primary placeholder:text-ink-secondary/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+                onTranscriptChange={(text) => setInput(text)}
               />
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                disabled={streaming || !input.trim()}
+              >
+                {streaming ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span className="hidden sm:inline">Send</span>
+              </Button>
             </div>
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              disabled={streaming || !input.trim()}
-            >
-              {streaming ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Send className="h-4 w-4" aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">Send</span>
-            </Button>
           </form>
         </Card>
 

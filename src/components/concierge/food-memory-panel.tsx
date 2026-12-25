@@ -171,9 +171,12 @@ export function FoodMemoryPanel({ refreshKey = 0 }: { refreshKey?: number }) {
                 className="rounded-lg border border-border-strong bg-surface-canvas px-2 py-1 text-xs text-ink-primary"
               >
                 <option value="cuisine">Cuisine</option>
-                <option value="category">Category</option>
                 <option value="dish">Dish</option>
+                <option value="restaurant">Restaurant</option>
+                <option value="spice">Spice</option>
+                <option value="category">Category</option>
                 <option value="budget">Budget</option>
+                <option value="delivery">Delivery</option>
                 <option value="note">Note</option>
               </select>
               <input

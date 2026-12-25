@@ -14,6 +14,8 @@ import {
   previewOrder,
 } from "@/server/services/order-service";
 import { getUserPreferences } from "@/server/services/preferences-service";
+import { getFoodMemoryState } from "@/server/services/food-memory-service";
+import { getContextualFoodSummary } from "@/server/services/context-suggestions-service";
 import { recommendDishes } from "@/server/services/recommendation-service";
 import { redactForTrace, redactObjectForTrace } from "./prompt-safety";
 import {
@@ -254,10 +256,15 @@ async function dispatchTool(
         profile,
       );
 
-    case "recommend_dishes":
+    case "recommend_dishes": {
+      const targetCity = (input.city as never) ?? undefined;
+      const [memoryState, contextSummary] = await Promise.all([
+        getFoodMemoryState(principal.userId).catch(() => null),
+        getContextualFoodSummary({ city: targetCity ?? null }).catch(() => null),
+      ]);
       return recommendDishes(
         {
-          city: input.city as never,
+          city: targetCity,
           query: input.query as string | undefined,
           dietaryType: input.dietaryType as never,
           excludeAllergens: input.excludeAllergens as never,
@@ -265,9 +272,24 @@ async function dispatchTool(
           maxPrepMinutes: input.maxPrepMinutes as number | undefined,
           openOnly: (input.openOnly as boolean | undefined) ?? true,
           limit: (input.limit as number | undefined) ?? 5,
+          ...(memoryState?.consent
+            ? {
+                memoryHints: memoryState.items.map((m) => ({
+                  category: m.category,
+                  value: m.value,
+                })),
+              }
+            : {}),
+          ...(contextSummary
+            ? {
+                contextTags: contextSummary.suggestedTags,
+                contextLabel: contextSummary.mealSlotLabel,
+              }
+            : {}),
         },
         profile,
       );
+    }
 
     case "add_to_cart":
       return addToCart(

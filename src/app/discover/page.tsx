@@ -10,6 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { CITIES, type City } from "@/lib/domain/catalog";
 import { getCurrentUser } from "@/server/auth/session";
 import { searchRestaurants } from "@/server/services/catalog-service";
+import { getContextualFoodSummary } from "@/server/services/context-suggestions-service";
 import { getUserPreferences } from "@/server/services/preferences-service";
 
 export const metadata: Metadata = {
@@ -73,6 +74,9 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
 
   const spotlight = initialData.items.find((r) => Boolean(r.imagePath));
   const resolvedCity = initialParamCity ?? prefs?.defaultCity ?? null;
+  const contextSummary = await getContextualFoodSummary({
+    city: resolvedCity ?? "bengaluru",
+  }).catch(() => null);
 
   return (
     <div className="w-full">
@@ -114,6 +118,35 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
           >
             Database storage is currently unavailable in this environment.
             Connect a configured database to browse curated kitchens and menus.
+          </div>
+        ) : null}
+
+        {contextSummary ? (
+          <div
+            aria-label="Time and city food context"
+            className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4"
+          >
+            <div className="space-y-1">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-primary">
+                Context-Aware Pulse · {contextSummary.headline}
+              </p>
+              <p className="text-xs text-ink-secondary">
+                {contextSummary.subheadline}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {contextSummary.suggestedTags.slice(0, 4).map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/discover?q=${encodeURIComponent(tag)}${
+                    resolvedCity ? `&city=${encodeURIComponent(resolvedCity)}` : ""
+                  }`}
+                  className="glass-pill rounded-full px-3 py-1 font-mono text-[11px] text-ink-primary transition-colors hover:border-accent-primary/60 hover:text-accent-primary"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </div>
           </div>
         ) : null}
 
