@@ -41,16 +41,26 @@ export function assertSameOrigin(request: Request): void {
       // Fallback solely to Host comparison if env validation fails elsewhere.
     }
 
-    const hostHeader = request.headers.get("host")?.trim();
-    if (hostHeader) {
-      const proto = (() => {
-        try {
-          return new URL(request.url).protocol;
-        } catch {
-          return "http:";
-        }
-      })();
-      const hostOrigin = normalizeOrigin(`${proto}//${hostHeader}`);
+    const rawHost =
+      request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+      request.headers.get("host")?.trim();
+    if (rawHost) {
+      const forwardedProto = request.headers
+        .get("x-forwarded-proto")
+        ?.split(",")[0]
+        ?.trim()
+        .toLowerCase();
+      const proto =
+        forwardedProto === "https" || forwardedProto === "http"
+          ? `${forwardedProto}:`
+          : (() => {
+              try {
+                return new URL(request.url).protocol;
+              } catch {
+                return "http:";
+              }
+            })();
+      const hostOrigin = normalizeOrigin(`${proto}//${rawHost}`);
       if (hostOrigin) {
         allowedOrigins.add(hostOrigin);
       }

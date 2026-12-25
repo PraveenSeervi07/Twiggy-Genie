@@ -3,8 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { VenomButton } from "@/components/effects/venom-button";
 import { Input } from "@/components/ui/input";
 
 export interface AuthFormProps {
@@ -32,6 +32,7 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
@@ -158,28 +159,43 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
         disabled={submitting}
       />
 
-      <Input
-        label="Passphrase"
-        name="password"
-        type="password"
-        autoComplete={isSignUp ? "new-password" : "current-password"}
-        required
-        placeholder={isSignUp ? "At least 10 characters" : "Enter your passphrase"}
-        hint={
-          isSignUp
-            ? "Passphrases of 10+ characters work best. Stored using scrypt with a unique random salt."
-            : undefined
-        }
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        error={fieldErrors.password}
-        disabled={submitting}
-      />
+      <div className="relative">
+        <Input
+          label="Passphrase"
+          name="password"
+          type={showPassword ? "text" : "password"}
+          autoComplete={isSignUp ? "new-password" : "current-password"}
+          required
+          placeholder={isSignUp ? "At least 10 characters" : "Enter your passphrase"}
+          hint={
+            isSignUp
+              ? "Passphrases of 10+ characters work best. Stored using scrypt with a unique random salt."
+              : undefined
+          }
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          disabled={submitting}
+          className="pr-11"
+        />
+        <button
+          type="button"
+          onClick={() => setShowPassword((prev) => !prev)}
+          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-pressed={showPassword}
+          className="absolute right-2.5 top-[34px] inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-coral"
+        >
+          {showPassword ? (
+            <EyeOff className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
+      </div>
 
-      <Button
+      <VenomButton
         type="submit"
-        variant="primary"
-        size="lg"
+        variant="aubergine"
         disabled={submitting}
         className="w-full"
       >
@@ -194,7 +210,7 @@ export function AuthForm({ mode, returnTo }: AuthFormProps) {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </>
         )}
-      </Button>
+      </VenomButton>
 
       <p className="text-center text-sm text-ink-secondary">
         {isSignUp ? (

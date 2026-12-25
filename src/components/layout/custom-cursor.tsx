@@ -22,7 +22,9 @@ const INTENT_LABELS: Record<CursorIntent, string | null> = {
 };
 
 export function resolveCursorIntent(target: EventTarget | null): CursorIntent {
-  if (!(target instanceof Element)) return "default";
+  if (typeof Element === "undefined" || !(target instanceof Element)) {
+    return "default";
+  }
 
   const tagged = target.closest<HTMLElement>("[data-cursor]");
   if (tagged) {

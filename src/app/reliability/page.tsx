@@ -24,7 +24,7 @@ export default async function ReliabilityPage() {
         maxWidth="max-w-6xl"
       />
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
         {!user ? (
           <div className="rounded-3xl border border-border-hairline bg-surface-card p-8 text-center">
             <h2 className="font-display text-2xl font-medium text-ink-primary">
@@ -44,7 +44,7 @@ export default async function ReliabilityPage() {
         ) : (
           <ReliabilityDashboardClient />
         )}
-      </main>
+      </section>
     </div>
   );
 }

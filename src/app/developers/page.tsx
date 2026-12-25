@@ -18,7 +18,7 @@ export default function DevelopersPage() {
         title={
           <>
             Developer &amp;{" "}
-            <em className="font-normal italic text-lime-200">MCP Protocol</em>{" "}
+            <em className="font-normal italic text-accent-saffron">MCP Protocol</em>{" "}
             Console
           </>
         }
@@ -48,7 +48,7 @@ export default function DevelopersPage() {
             </h2>
             <p className="text-sm leading-relaxed text-ink-secondary">
               Every MCP call authenticates with a personal Bearer token stored as
-              a SHA-256 hash in SQLite (`McpApiToken`). All tool calls reuse the
+              a SHA-256 hash in SQLite (<code>McpApiToken</code>). All tool calls reuse the
               exact same domain services, dietary/allergen guardrails, and
               confirmation gates as the web UI.
             </p>
@@ -72,9 +72,9 @@ Accept: application/json, text/event-stream
                 Zero Autonomous High-Value Approval
               </h2>
               <p className="text-sm leading-relaxed text-ink-secondary">
-                `confirm_high_value` is strictly excluded from both AI and MCP
+                <code>confirm_high_value</code> is strictly excluded from both AI and MCP
                 tool allowlists. Orders strictly above ₹2,000 always require
-                explicit human step-up confirmation in `/cart`.
+                explicit human step-up confirmation in <code>/cart</code>.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

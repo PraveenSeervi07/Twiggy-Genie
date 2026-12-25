@@ -57,13 +57,15 @@ export function okResponse<T>(
   requestId: string,
   status = 200,
 ): NextResponse {
-  return NextResponse.json(
+  const response = NextResponse.json(
     {
       data,
       meta: { requestId },
     },
     { status },
   );
+  response.headers.set("Cache-Control", "no-store");
+  return response;
 }
 
 export function rateLimitedResponse(

@@ -287,7 +287,7 @@ export function BudgetOptimizerClient({
       {addedSuccess ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-primary/30 bg-accent-primary/10 p-4 text-sm text-accent-primary"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-coral/35 bg-accent-coral/12 p-4 text-sm text-ink-primary"
         >
           <span className="flex items-center gap-2 font-medium">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />

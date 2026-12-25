@@ -77,13 +77,13 @@ export default async function OrdersPage() {
                       {ORDER_STATUS_LABELS[order.status] ?? order.status}
                     </span>
                     {order.highValueVerified ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-accent-primary/25 bg-accent-primary/10 px-2 py-0.5 text-[10px] font-medium text-accent-primary">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-accent-coral/35 bg-accent-coral/12 px-2 py-0.5 text-[10px] font-medium text-accent-coral">
                         <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                         &gt;₹2k verified
                       </span>
                     ) : null}
                   </div>
-                  <p className="font-display text-2xl font-medium text-ink-primary group-hover:text-surface-forest">
+                  <p className="font-display text-2xl font-medium text-ink-primary group-hover:text-accent-coral">
                     {order.restaurant.name}
                   </p>
                   <p className="text-xs text-ink-secondary">
@@ -97,7 +97,7 @@ export default async function OrdersPage() {
                     {formatInr(order.totalPaise)}
                   </span>
                   <ArrowRight
-                    className="h-4 w-4 text-ink-secondary transition-transform group-hover:translate-x-0.5 group-hover:text-surface-forest"
+                    className="h-4 w-4 text-ink-secondary transition-transform group-hover:translate-x-0.5 group-hover:text-accent-coral"
                     aria-hidden="true"
                   />
                 </div>

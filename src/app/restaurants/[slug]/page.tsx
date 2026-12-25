@@ -14,6 +14,9 @@ import { EditorialPlaceholder } from "@/components/catalog/editorial-placeholder
 import { DishCompareTray } from "@/components/catalog/dish-compare-tray";
 import { IngredientIntelligencePanel } from "@/components/catalog/ingredient-intelligence-panel";
 import { IngredientExplodedView } from "@/components/effects/ingredient-exploded-view";
+import { LetterPortal } from "@/components/effects/letter-portal";
+import { RiftTransition } from "@/components/effects/rift-transition";
+import { BlueprintReveal } from "@/components/effects/blueprint-reveal";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import {
   AllergenConfidenceBadge,
@@ -63,7 +66,11 @@ function DishCard({
   isRestaurantOpen: boolean;
 }) {
   return (
-    <Card data-cursor="dish" className="p-5 transition-colors hover:border-accent-coral/50">
+    <Card
+      id={`dish-${dish.id}`}
+      data-cursor="dish"
+      className="scroll-mt-24 p-5 transition-colors hover:border-accent-coral/50"
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -205,12 +212,12 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
             </div>
             <div className="space-y-3.5 md:col-span-7">
               <div className="flex flex-wrap items-center gap-2 text-xs text-ink-inverse-muted">
-                <span className="font-mono uppercase tracking-[0.14em] text-lime-200">
+                <span className="font-mono uppercase tracking-[0.14em] text-accent-saffron">
                   {restaurant.locality} ·{" "}
                   {CITY_LABELS[restaurant.city as City] ?? restaurant.city}
                 </span>
                 {restaurant.supportsJain ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-teal-300/35 bg-teal-300/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-200">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-accent-saffron/40 bg-accent-saffron/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-accent-saffron">
                     <Leaf className="h-3 w-3" aria-hidden="true" />
                     Jain friendly
                   </span>
@@ -231,7 +238,7 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
 
               <div className="flex flex-wrap items-center gap-5 pt-1 font-mono text-xs text-ink-inverse-muted">
                 <span className="inline-flex items-center gap-1 font-semibold text-white">
-                  <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" aria-hidden="true" />
+                  <Star className="h-3.5 w-3.5 fill-accent-saffron text-accent-saffron" aria-hidden="true" />
                   {restaurant.rating.toFixed(1)} ({restaurant.reviewCount})
                 </span>
                 <span className="inline-flex items-center gap-1">
@@ -240,12 +247,52 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
                 </span>
                 <span>Delivery {formatInr(restaurant.deliveryFeePaise)}</span>
               </div>
+
+              <div className="pt-2">
+                <LetterPortal
+                  restaurantName={restaurant.name}
+                  featuredDish={
+                    featuredDish
+                      ? {
+                          id: featuredDish.id,
+                          name: featuredDish.name,
+                          description: featuredDish.description,
+                          pricePaise: featuredDish.pricePaise,
+                          dietaryType: featuredDish.dietaryType,
+                          imagePath: null,
+                        }
+                      : null
+                  }
+                  restaurantImagePath={restaurant.imagePath}
+                  locality={restaurant.locality}
+                  cityLabel={CITY_LABELS[restaurant.city as City] ?? restaurant.city}
+                />
+              </div>
             </div>
           </div>
         </section>
       </div>
 
       <section className="mx-auto w-full max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+
+      <RiftTransition
+        restaurantName={restaurant.name}
+        cityLabel={CITY_LABELS[restaurant.city as City] ?? restaurant.city}
+        locality={restaurant.locality}
+        cuisineTags={restaurant.cuisineTags}
+        supportsJain={restaurant.supportsJain}
+        avgPrepMinutes={restaurant.avgPrepMinutes}
+        imagePath={restaurant.imagePath}
+      />
+
+      {restaurant.imagePath ? (
+        <BlueprintReveal
+          imagePath={restaurant.imagePath}
+          imageAlt={`${restaurant.name} verified dining spread`}
+          title={`${restaurant.name} · Schematic to Table`}
+          subtitle={restaurant.locality}
+        />
+      ) : null}
 
       {restaurant.allergenPolicyNote ? (
         <Card className="bg-surface-subtle/60">
@@ -278,7 +325,7 @@ export default async function RestaurantDetailPage({ params }: RestaurantPagePro
         </span>
         <Link
           href="/cart"
-          className="font-mono font-medium text-accent-primary hover:underline"
+          className="font-mono font-medium text-accent-coral hover:underline"
         >
           View cart →
         </Link>

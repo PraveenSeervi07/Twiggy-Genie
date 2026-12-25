@@ -270,7 +270,17 @@ export async function recommendDishes(
       continue;
     }
 
-    const safety = evaluateDishSafety(dish, effectivePolicy);
+    let keyIngredients: string[] = [];
+    try {
+      const parsed: unknown = JSON.parse(dish.keyIngredientsJson);
+      if (Array.isArray(parsed)) {
+        keyIngredients = parsed.filter((v): v is string => typeof v === "string");
+      }
+    } catch {
+      keyIngredients = [];
+    }
+
+    const safety = evaluateDishSafety({ ...dish, keyIngredients }, effectivePolicy);
     if (
       safety.status === "blocked_dietary" ||
       safety.status === "blocked_allergen"

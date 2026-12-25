@@ -218,7 +218,7 @@ export function CartClient({ initialCart }: { initialCart: CartDto }) {
               <CardTitle className="mt-1">
                 <Link
                   href={`/restaurants/${cart.restaurant.slug}`}
-                  className="hover:text-accent-primary"
+                  className="hover:text-accent-coral"
                 >
                   {cart.restaurant.name}
                 </Link>

@@ -20,9 +20,10 @@ export interface ShowcaseSlide {
   kitchen: string;
   dietaryLabel: string;
   priceInr: string;
-  matchScore: number;
-  transparencyScore: number;
+  ratingLabel: string;
+  transparencyScore: number | null;
   allergenNote: string;
+  isLiveVerified: boolean;
   imagePath: string | null;
   accentGradient: string;
 }
@@ -34,11 +35,12 @@ const DEFAULT_SHOWCASE_SLIDES: readonly ShowcaseSlide[] = [
     restaurantSlug: "sattvic-bistro-indiranagar",
     dish: "Jain Ghee Roast Dosa",
     kitchen: "Sattvic Bistro · Indiranagar",
-    dietaryLabel: "Jain & Veg Verified",
-    priceInr: "₹240",
-    matchScore: 96,
-    transparencyScore: 100,
-    allergenNote: "Verified allergen declaration",
+    dietaryLabel: "Catalog Preview (Live DB required)",
+    priceInr: "—",
+    ratingLabel: "Preview Mode",
+    transparencyScore: null,
+    allergenNote: "Connect live database to verify allergen & ingredient status",
+    isLiveVerified: false,
     imagePath: "/images/restaurants/sattvic-bistro-indiranagar.jpg",
     accentGradient: "from-[#211321] via-[#341A2C] to-[#512329]",
   },
@@ -48,11 +50,12 @@ const DEFAULT_SHOWCASE_SLIDES: readonly ShowcaseSlide[] = [
     restaurantSlug: "bandra-coastal-table",
     dish: "Malvani Surmai Curry",
     kitchen: "Bandra Coastal Table · Bandra West",
-    dietaryLabel: "Coastal · Explicit Allergen Tags",
-    priceInr: "₹460",
-    matchScore: 93,
-    transparencyScore: 95,
-    allergenNote: "Contains fish · Tree-nut free",
+    dietaryLabel: "Catalog Preview (Live DB required)",
+    priceInr: "—",
+    ratingLabel: "Preview Mode",
+    transparencyScore: null,
+    allergenNote: "Connect live database to verify allergen & ingredient status",
+    isLiveVerified: false,
     imagePath: "/images/restaurants/bandra-coastal-table.jpg",
     accentGradient: "from-[#211321] via-[#2C182A] to-[#63291E]",
   },
@@ -62,11 +65,12 @@ const DEFAULT_SHOWCASE_SLIDES: readonly ShowcaseSlide[] = [
     restaurantSlug: "hauz-khas-green-table",
     dish: "Jain Foxtail Millet Khichdi",
     kitchen: "Hauz Khas Green Table · Hauz Khas",
-    dietaryLabel: "Strict Jain · No Onion/Garlic",
-    priceInr: "₹320",
-    matchScore: 98,
-    transparencyScore: 100,
-    allergenNote: "Verified allergen declaration",
+    dietaryLabel: "Catalog Preview (Live DB required)",
+    priceInr: "—",
+    ratingLabel: "Preview Mode",
+    transparencyScore: null,
+    allergenNote: "Connect live database to verify allergen & ingredient status",
+    isLiveVerified: false,
     imagePath: "/images/restaurants/hauz-khas-green-table.jpg",
     accentGradient: "from-[#1A0E1B] via-[#2E1930] to-[#4F2D3A]",
   },
@@ -76,11 +80,12 @@ const DEFAULT_SHOWCASE_SLIDES: readonly ShowcaseSlide[] = [
     restaurantSlug: "deccan-dastarkhwan-jubilee",
     dish: "Hyderabadi Chicken Dum Biryani",
     kitchen: "Deccan Dastarkhwan · Jubilee Hills",
-    dietaryLabel: "Signature · Grounded Pricing",
-    priceInr: "₹420",
-    matchScore: 91,
-    transparencyScore: 90,
-    allergenNote: "Contains dairy · Declared",
+    dietaryLabel: "Catalog Preview (Live DB required)",
+    priceInr: "—",
+    ratingLabel: "Preview Mode",
+    transparencyScore: null,
+    allergenNote: "Connect live database to verify allergen & ingredient status",
+    isLiveVerified: false,
     imagePath: "/images/restaurants/deccan-dastarkhwan-jubilee.jpg",
     accentGradient: "from-[#211321] via-[#3A1B27] to-[#6A351D]",
   },
@@ -159,10 +164,10 @@ export function Culinary3DShowcase({
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-saffron/35 bg-[#150B15]/60 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-accent-saffron">
                 <Compass className="h-3.5 w-3.5 text-accent-coral" aria-hidden="true" />
-                {active.city} · Live Intelligence
+                {active.city} · {active.isLiveVerified ? "Live Catalog" : "Offline Preview"}
               </span>
               <span className="rounded-full bg-accent-saffron px-2.5 py-0.5 font-mono text-xs font-semibold text-surface-aubergine">
-                Match {active.matchScore}/100
+                {active.ratingLabel}
               </span>
             </div>
 
@@ -187,7 +192,9 @@ export function Culinary3DShowcase({
                 <p className="text-accent-mauve">Transparency Score</p>
                 <p className="mt-1 flex items-center gap-1.5 font-mono font-medium text-white">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent-coral" aria-hidden="true" />
-                  {active.transparencyScore}/100
+                  {active.transparencyScore !== null
+                    ? `${active.transparencyScore}/100`
+                    : "Unavailable"}
                 </p>
               </div>
               <div className="col-span-2 flex items-center justify-between border-t border-white/10 pt-2.5">
@@ -225,7 +232,7 @@ export function Culinary3DShowcase({
       <div
         role="tablist"
         aria-label="Featured culinary cities"
-        className="grid grid-cols-4 gap-2"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
       >
         {items.map((slide, idx) => {
           const isActive = idx === activeIndex;

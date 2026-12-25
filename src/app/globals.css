@@ -54,12 +54,14 @@ html {
   scroll-behavior: smooth;
 }
 
+html,
 body {
   background-color: var(--color-surface-canvas);
   color: var(--color-ink-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  max-width: 100%;
   overflow-x: clip;
 }
 
@@ -116,40 +118,36 @@ body {
   transform: scale(1.12);
 }
 
-/* Liquid Distortion & Image Reveal */
+/* Liquid Distortion & Image Reveal — fast settle, zero blurry stale frames */
 @keyframes liquid-reveal-in {
   0% {
-    opacity: 0;
-    filter: blur(8px) saturate(1.25);
-    transform: scale(1.04);
+    opacity: 0.85;
+    transform: scale(1.025);
   }
   100% {
     opacity: 1;
-    filter: blur(0) saturate(1);
     transform: scale(1);
   }
 }
 
 .animate-liquid-reveal {
-  animation: liquid-reveal-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: liquid-reveal-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Letter Portal — restrained editorial mask entrance */
+/* Letter Portal — non-clipping editorial entrance so display type is always 100% legible */
 @keyframes letter-portal-in {
   from {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(10px);
+    opacity: 0.9;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
     transform: translateY(0);
   }
 }
 
 .animate-letter-portal {
-  animation: letter-portal-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: letter-portal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Blueprint Reveal keyframes */

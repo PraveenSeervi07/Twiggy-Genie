@@ -79,7 +79,7 @@ export function CompareClient({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-accent-primary" aria-hidden="true" />
+            <Scale className="h-5 w-5 text-accent-coral" aria-hidden="true" />
             <span>Select 2–3 dishes to compare</span>
           </CardTitle>
         </CardHeader>
@@ -97,7 +97,7 @@ export function CompareClient({
                   onClick={() => toggleDish(d.id)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 ${
                     active
-                      ? "border-accent-primary bg-accent-primary text-white"
+                      ? "border-accent-coral bg-accent-coral text-white"
                       : "border-border-hairline bg-surface-canvas text-ink-primary hover:bg-surface-subtle"
                   }`}
                 >
@@ -157,14 +157,14 @@ export function CompareClient({
                 <Card
                   key={dish.dishId}
                   className={
-                    isBest ? "border-accent-primary ring-1 ring-accent-primary/20" : ""
+                    isBest ? "border-accent-coral ring-1 ring-accent-coral/25" : ""
                   }
                 >
                   <CardContent className="flex h-full flex-col gap-4 p-5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         {isBest ? (
-                          <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-accent-primary px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                          <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-accent-coral px-2.5 py-0.5 text-[11px] font-semibold text-white">
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                             Best Safe Match
                           </span>
@@ -172,7 +172,7 @@ export function CompareClient({
                         <h2 className="font-display text-xl font-medium text-ink-primary">
                           <Link
                             href={`/restaurants/${dish.restaurant.slug}`}
-                            className="hover:text-accent-primary"
+                            className="hover:text-accent-coral"
                           >
                             {dish.dishName}
                           </Link>

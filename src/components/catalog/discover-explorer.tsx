@@ -332,7 +332,7 @@ export function DiscoverExplorer({
           ) : null}
         </p>
         {loading ? (
-          <span className="font-mono text-xs text-accent-primary">Updating…</span>
+          <span className="font-mono text-xs text-accent-coral">Updating…</span>
         ) : null}
       </div>
 
@@ -385,7 +385,7 @@ export function DiscoverExplorer({
               <div className="mt-4 flex flex-1 flex-col gap-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-xl font-medium tracking-[-0.015em] text-ink-primary group-hover:text-accent-primary">
+                    <h2 className="font-display text-xl font-medium tracking-[-0.015em] text-ink-primary group-hover:text-accent-coral">
                       {r.name}
                     </h2>
                     <p className="text-xs text-ink-secondary">

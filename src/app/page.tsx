@@ -26,6 +26,11 @@ import {
   CityAccordion,
   type CityAccordionItem,
 } from "@/components/home/city-accordion";
+import { TypewriterHeroPhrase } from "@/components/home/typewriter-hero-phrase";
+import { MouseParallaxAccents } from "@/components/home/mouse-parallax-accents";
+import { RailCrestStory } from "@/components/home/rail-crest-story";
+import { StoneMillStory } from "@/components/effects/stone-mill-story";
+import { CoffeeSpiral } from "@/components/effects/coffee-spiral";
 import { FlavorSpin } from "@/components/effects/flavor-spin";
 import { SpiralGallery } from "@/components/effects/spiral-gallery";
 import {
@@ -50,6 +55,56 @@ const MANDATORY_CITIES = [
   { name: "Chennai", slug: "chennai" },
   { name: "Pune", slug: "pune" },
 ] as const;
+
+// Grounded fallback from seeded catalog when database is unavailable (e.g. serverless runtime without SQLite file).
+const CITY_ACCORDION_FALLBACK: Readonly<
+  Record<
+    (typeof MANDATORY_CITIES)[number]["slug"],
+    {
+      restaurantName: string;
+      locality: string;
+      restaurantCount: number;
+      imagePath: string | null;
+    }
+  >
+> = {
+  bengaluru: {
+    restaurantName: "Sattvic Bistro",
+    locality: "Indiranagar",
+    restaurantCount: 3,
+    imagePath: "/images/restaurants/sattvic-bistro-indiranagar.jpg",
+  },
+  mumbai: {
+    restaurantName: "Bandra Coastal Table",
+    locality: "Bandra West",
+    restaurantCount: 3,
+    imagePath: "/images/restaurants/bandra-coastal-table.jpg",
+  },
+  delhi: {
+    restaurantName: "Dilli Rasoi",
+    locality: "Connaught Place",
+    restaurantCount: 3,
+    imagePath: "/images/restaurants/dilli-rasoi-connaught-place.jpg",
+  },
+  hyderabad: {
+    restaurantName: "Deccan Dastarkhwan",
+    locality: "Jubilee Hills",
+    restaurantCount: 3,
+    imagePath: "/images/restaurants/deccan-dastarkhwan-jubilee.jpg",
+  },
+  chennai: {
+    restaurantName: "Mylapore Annam House",
+    locality: "Mylapore",
+    restaurantCount: 3,
+    imagePath: "/images/restaurants/mylapore-annam-house.jpg",
+  },
+  pune: {
+    restaurantName: "Deccan Wada Kitchen",
+    locality: "Deccan Gymkhana",
+    restaurantCount: 3,
+    imagePath: null,
+  },
+};
 
 const DIETARY_SEALS = [
   {
@@ -218,9 +273,10 @@ export default async function HomePage() {
         kitchen: `${r.name} · ${r.locality}`,
         dietaryLabel: DIETARY_LABELS[d.dietaryType as DietaryType] ?? d.dietaryType,
         priceInr: formatInr(d.pricePaise),
-        matchScore: Math.min(99, Math.round(r.rating * 20)),
+        ratingLabel: `${r.rating.toFixed(1)} ★`,
         transparencyScore: transparency.score,
         allergenNote: `Allergen data: ${d.allergenConfidence}`,
+        isLiveVerified: true,
         imagePath: r.imagePath,
         accentGradient: gradients[idx] ?? gradients[0],
       };
@@ -230,13 +286,14 @@ export default async function HomePage() {
   const cityAccordionItems: CityAccordionItem[] = MANDATORY_CITIES.map((c) => {
     const matches = allCityRows.filter((r) => r.city === c.slug);
     const preferred = matches.find((r) => r.imagePath) ?? matches[0];
+    const fallback = CITY_ACCORDION_FALLBACK[c.slug];
     return {
       citySlug: c.slug,
       cityLabel: c.name,
-      restaurantName: preferred?.name ?? `${c.name} Kitchens`,
-      locality: preferred?.locality ?? c.name,
-      restaurantCount: matches.length,
-      imagePath: preferred?.imagePath ?? null,
+      restaurantName: preferred?.name ?? fallback.restaurantName,
+      locality: preferred?.locality ?? fallback.locality,
+      restaurantCount: matches.length > 0 ? matches.length : fallback.restaurantCount,
+      imagePath: preferred?.imagePath ?? fallback.imagePath,
     };
   });
 
@@ -253,9 +310,10 @@ export default async function HomePage() {
     <div className="w-full">
       {/* CHAPTER 01 — Expressive Midnight Aubergine + Butter Cream Editorial Hero */}
       <section className="editorial-grid-bg relative overflow-x-clip border-b border-border-hairline bg-surface-canvas">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:py-24">
-          <div className="space-y-7 lg:col-span-7">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-accent-coral/35 bg-surface-card px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-accent-coral shadow-xs">
+        <MouseParallaxAccents />
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:py-24">
+          <div className="min-w-0 space-y-7 lg:col-span-7">
+            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-accent-coral/35 bg-surface-card px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-accent-coral shadow-xs sm:text-[11px]">
               <span
                 aria-hidden="true"
                 className="h-2 w-2 rounded-full bg-accent-saffron ring-2 ring-accent-coral"
@@ -263,11 +321,9 @@ export default async function HomePage() {
               <span>Personal Food Intelligence · India AI Open</span>
             </div>
 
-            <h1 className="animate-letter-portal font-display text-5xl font-medium leading-[1.01] tracking-[-0.035em] text-ink-primary sm:text-6xl lg:text-[4.65rem]">
+            <h1 className="animate-letter-portal font-display text-[2.45rem] font-medium leading-[1.03] tracking-[-0.035em] text-ink-primary sm:text-6xl lg:text-[4.65rem]">
               Food discovery with{" "}
-              <em className="font-display font-normal italic text-accent-coral">
-                editorial soul
-              </em>{" "}
+              <TypewriterHeroPhrase />{" "}
               &amp; verified safety.
             </h1>
 
@@ -310,7 +366,7 @@ export default async function HomePage() {
                   Open Kitchens
                 </dt>
                 <dd className="mt-1 font-display text-2xl font-medium text-ink-primary">
-                  {allCityRows.length}
+                  {allCityRows.length > 0 ? allCityRows.length : "—"}
                 </dd>
               </div>
               <div>
@@ -318,10 +374,16 @@ export default async function HomePage() {
                   Verified Dishes
                 </dt>
                 <dd className="mt-1 font-display text-2xl font-medium text-ink-primary">
-                  {verifiedDishes}
-                  <span className="font-mono text-xs text-ink-secondary">
-                    /{totalDishes}
-                  </span>
+                  {totalDishes > 0 ? (
+                    <>
+                      {verifiedDishes}
+                      <span className="font-mono text-xs text-ink-secondary">
+                        /{totalDishes}
+                      </span>
+                    </>
+                  ) : (
+                    "—"
+                  )}
                 </dd>
               </div>
               <div>
@@ -333,11 +395,34 @@ export default async function HomePage() {
                 </dd>
               </div>
             </dl>
+
+            {totalDishes === 0 && allCityRows.length === 0 ? (
+              <p
+                role="status"
+                className="rounded-xl border border-safety-warn/30 bg-safety-warn-bg px-3.5 py-2.5 text-xs text-safety-warn"
+              >
+                Live database storage is offline in this environment — static
+                city previews are shown without unverified live scores.
+              </p>
+            ) : null}
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <Culinary3DShowcase slides={slides} />
           </div>
+        </div>
+      </section>
+
+      {/* RAIL CREST + 4-CHAPTER SCROLL STORY */}
+      <RailCrestStory />
+
+      {/* STONE MILL CRAFT STORY — GRIND → POUR → SIP → DISCOVER */}
+      <StoneMillStory />
+
+      {/* CULINARY POUR & SPICE SPIRAL */}
+      <section className="border-b border-border-hairline bg-surface-canvas">
+        <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-10 lg:py-16">
+          <CoffeeSpiral />
         </div>
       </section>
 

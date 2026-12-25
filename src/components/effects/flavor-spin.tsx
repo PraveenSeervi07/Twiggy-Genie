@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass, Flame, Leaf, Sparkles, Sprout } from "lucide-react";
+import { FloralScramble } from "@/components/effects/floral-scramble";
 
 export interface FlavorWheelNode {
   id: string;
@@ -11,6 +13,7 @@ export interface FlavorWheelNode {
   query: string;
   dietaryHint: string;
   accentColor: string;
+  imagePath: string;
 }
 
 const FLAVOR_NODES: readonly FlavorWheelNode[] = [
@@ -21,6 +24,7 @@ const FLAVOR_NODES: readonly FlavorWheelNode[] = [
     query: "jain",
     dietaryHint: "jain",
     accentColor: "#0F766E",
+    imagePath: "/images/restaurants/sattvic-bistro-indiranagar.jpg",
   },
   {
     id: "coastal",
@@ -29,6 +33,7 @@ const FLAVOR_NODES: readonly FlavorWheelNode[] = [
     query: "coastal",
     dietaryHint: "non_veg",
     accentColor: "#E56C43",
+    imagePath: "/images/restaurants/bandra-coastal-table.jpg",
   },
   {
     id: "hearth",
@@ -37,6 +42,7 @@ const FLAVOR_NODES: readonly FlavorWheelNode[] = [
     query: "dal",
     dietaryHint: "veg",
     accentColor: "#F1C75B",
+    imagePath: "/images/restaurants/dilli-rasoi-connaught-place.jpg",
   },
   {
     id: "millet",
@@ -45,6 +51,7 @@ const FLAVOR_NODES: readonly FlavorWheelNode[] = [
     query: "bowl",
     dietaryHint: "veg",
     accentColor: "#B9A1B8",
+    imagePath: "/images/restaurants/mylapore-annam-house.jpg",
   },
   {
     id: "biryani",
@@ -53,6 +60,7 @@ const FLAVOR_NODES: readonly FlavorWheelNode[] = [
     query: "biryani",
     dietaryHint: "non_veg",
     accentColor: "#E56C43",
+    imagePath: "/images/restaurants/deccan-dastarkhwan-jubilee.jpg",
   },
 ];
 
@@ -69,13 +77,38 @@ export function FlavorSpin() {
           data-cursor="drag"
           className="relative flex h-64 w-64 items-center justify-center rounded-full border border-[#3E263E] bg-surface-aubergine-deep shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] sm:h-72 sm:w-72"
         >
-          {/* Rotating Saffron Orbit Ring */}
+          {/* Rotating Saffron Orbit Ring with Miniature Thumbnails */}
           <div
             aria-hidden="true"
             style={{ transform: `rotate(${rotationDeg}deg)` }}
-            className="pointer-events-none absolute inset-4 rounded-full border border-dashed border-accent-saffron/45 transition-transform duration-500 ease-out"
+            className="pointer-events-none absolute inset-4 rounded-full border border-dashed border-accent-saffron/45 transition-transform duration-500 ease-out motion-reduce:transition-none"
           >
             <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-accent-coral shadow-[0_0_12px_#E56C43]" />
+            {FLAVOR_NODES.map((node, idx) => {
+              const angle = (idx * 360) / FLAVOR_NODES.length - 90;
+              const isSelected = idx === selectedIndex;
+              return (
+                <div
+                  key={node.id}
+                  style={{
+                    transform: `rotate(${angle}deg) translate(112px) rotate(${-angle - rotationDeg}deg)`,
+                  }}
+                  className={`absolute left-1/2 top-1/2 -ml-4 -mt-4 h-8 w-8 overflow-hidden rounded-full border transition-all duration-300 motion-reduce:transition-none ${
+                    isSelected
+                      ? "scale-110 border-accent-saffron ring-2 ring-accent-saffron/45"
+                      : "border-white/25 opacity-75"
+                  }`}
+                >
+                  <Image
+                    src={node.imagePath}
+                    alt=""
+                    fill
+                    sizes="32px"
+                    className="object-cover"
+                  />
+                </div>
+              );
+            })}
           </div>
 
           {/* Center Core */}
@@ -125,7 +158,7 @@ export function FlavorSpin() {
           Flavor Spin · Culinary Discovery
         </p>
         <h3 className="font-display text-3xl font-medium tracking-[-0.02em] text-white sm:text-4xl">
-          {active.label}
+          <FloralScramble text={active.label} />
         </h3>
         <p className="max-w-xl text-base leading-relaxed text-ink-inverse-muted">
           {active.tagline} Every filtered search still enforces your saved

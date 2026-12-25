@@ -42,8 +42,17 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await getCurrentUser();
-  const cartCount = user ? (await getCart(user.id)).itemCount : 0;
+  let user = null;
+  let cartCount = 0;
+  try {
+    user = await getCurrentUser();
+    if (user) {
+      cartCount = (await getCart(user.id)).itemCount;
+    }
+  } catch {
+    user = null;
+    cartCount = 0;
+  }
 
   return (
     <html
@@ -70,7 +79,7 @@ export default async function RootLayout({
           cartCount={cartCount}
           signOutSlot={user ? <LogoutButton /> : null}
         />
-        <main id="main-content" className="flex-1">
+        <main id="main-content" className="min-w-0 flex-1 overflow-x-clip">
           {children}
         </main>
         <SiteFooter />
